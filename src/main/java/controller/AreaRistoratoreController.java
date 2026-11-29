@@ -1,6 +1,5 @@
 package controller;
 
-import ClientTK.SessioneUtente;
 import ServerTK.Gestori.GestoreRistorante;
 import ServerTK.Modelli.Ristorante;
 import ServerTK.Modelli.Utente;

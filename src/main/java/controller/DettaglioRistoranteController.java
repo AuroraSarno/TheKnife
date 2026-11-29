@@ -49,6 +49,7 @@ public class DettaglioRistoranteController {
         String testoPrenotazione = ristorante.getPrenotazione() ? "Sì" : "No";
         lblServizi.setText("🛵 Consegna: " + testoDelivery + "  |  📅 Prenotazione: " + testoPrenotazione);
 
+        Object SessioneUtente;
         if(SessioneUtente.getUtenteLoggato().getRuolo() == Utente.Ruolo.RISTORATORE) {
             btnLasciaRecensione.setVisible(false);
             btnLasciaRecensione.setManaged(false);
