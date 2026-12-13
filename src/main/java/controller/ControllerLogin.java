@@ -65,45 +65,56 @@ public class ControllerLogin {
         });
     }
 
-    public void actionIndietro(ActionEvent event) throws IOException {
-        Parent loginRoot = FXMLLoader.load(getClass().getResource("/graficaFXML/autenticazione/Benvenuto.fxml"));
-        Scene loginScene = new Scene(loginRoot);
-
-        Stage currentStage = (Stage)((Node)event.getSource()).getScene().getWindow();
-
-        currentStage.setScene(loginScene);
+    private void cambiaScena(ActionEvent event, String percorsoFXML) throws IOException{
+        Parent root= FXMLLoader.load(getClass().getResource(percorsoFXML));
+        Stage currentStage=(Stage)((Node)event.getSource()).getScene().getWindow();
+        Scene scene=new Scene(root, currentStage.getWidth(), currentStage.getHeight());
+        currentStage.setScene(scene);
         currentStage.show();
+    }
+
+    public void actionIndietro(ActionEvent event) throws IOException {
+        String percorsoFXML = "/graficaFXML/autenticazione/Benvenuto.fxml";
+        cambiaScena(event,percorsoFXML);
     }
 
     public void actionLogin(ActionEvent event) throws IOException {
         String username = campoUsername.getText();
         String password = campoInChiaro.getText();
         if(username.isEmpty() || password.isEmpty()){
-            erroreUsername.setVisible(true);
-            errorePassword.setVisible(true);
+            if(username.isEmpty()){
+                erroreUsername.setText("Inserire username");
+                erroreUsername.setVisible(true);
+            }
+            if(password.isEmpty()){
+                errorePassword.setText("Inserire password");
+                errorePassword.setVisible(true);
+            }
+            return;
         }else{
             TheKnifeInterface theKnife= ConnessioneRMI.getServer();
             Utente loggato= theKnife.login(username,password);
             if(loggato==null){
+                errorePassword.setText("Username o password errati, riprovare");
+                erroreUsername.setText("Username o password errati, riprovare");
                 erroreUsername.setVisible(true);
                 errorePassword.setVisible(true);
             }else{
                 Sessione.getInstance().setUtenteLoggato(loggato);
                 if(loggato.getRuolo()== Utente.Ruolo.CLIENTE){
-                   Parent loginRoot = FXMLLoader.load(getClass().getResource("/graficaFXML/ricerca/Ricerca.fxml"));
-                   Scene loginScene = new Scene(loginRoot);
-                   Stage currentStage = (Stage)((Node)event.getSource()).getScene().getWindow();
-                   currentStage.setScene(loginScene);
-                   currentStage.show();
+                   String percorsoFXML = "/graficaFXML/ricerca/Ricerca.fxml";
+                   cambiaScena(event, percorsoFXML);
                }else{
-                   Parent loginRoot = FXMLLoader.load(getClass().getResource("/graficaFXML/ristoratore/AreaRistoratore.fxml"));
-                   Scene loginScene = new Scene(loginRoot);
-                   Stage currentStage = (Stage)((Node)event.getSource()).getScene().getWindow();
-                   currentStage.setScene(loginScene);
-                   currentStage.show();
+                   String percorsoFXML = "/graficaFXML/ristoratore/AreaRistoratore.fxml";
+                   cambiaScena(event, percorsoFXML);
                }
             }
         }
+    }
+
+    public void actionLinkRegistrazione(ActionEvent event) throws IOException{
+        String percorsoFXML = "/graficaFXML/autenticazione/Registrazione.fxml";
+        cambiaScena(event, percorsoFXML);
     }
 
 }
