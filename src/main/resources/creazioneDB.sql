@@ -1,12 +1,12 @@
 CREATE TABLE Utenti
 (
     username     varchar(50) PRIMARY KEY,
-    nome         varchar(30),
-    cognome      varchar(30),
-    password     varchar(300),
-    domicilio    varchar(30),
+    nome         varchar(30) NOT NULL,
+    cognome      varchar(30) NOT NULL,
+    password     varchar(300) NOT NULL,
+    domicilio    varchar(30) NOT NULL,
     data_nascita date,
-    ruolo        varchar(11) CHECK (ruolo IN ('Cliente', 'Ristoratore'))
+    ruolo        varchar(11) CHECK (ruolo IN ('CLIENTE', 'RISTORATORE'))
 )
 
 CREATE TABLE Ristoranti
