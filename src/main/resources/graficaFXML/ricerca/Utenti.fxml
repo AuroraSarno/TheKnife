@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.TitledPane?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<HBox prefHeight="982.0" prefWidth="1917.0" style="-fx-background-color: #f4f4f4;"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="it.theknife.controller.HomeController">
+
+    <children>
+
+        <!-- ============ PANNELLO SINISTRO ============ -->
+        <StackPane minWidth="767.0" prefWidth="767.0" maxWidth="767.0"
+                   style="-fx-background-color: #67886b;">
+            <children>
+
+                <!-- Immagine piatto + forchetta (sostituisci con il tuo file) -->
+                <ImageView fx:id="imgSfondo" fitHeight="982.0" fitWidth="767.0"
+                           pickOnBounds="true" preserveRatio="true" StackPane.alignment="BOTTOM_LEFT">
+                    <image>
+                        <Image url="@../images/piatto_forchetta.png" />
+                    </image>
+                </ImageView>
+
+                <Label text="The Knife" textFill="WHITE" StackPane.alignment="TOP_LEFT">
+                    <font>
+                        <Font name="Georgia" size="64.0" />
+                    </font>
+                    <StackPane.margin>
+                        <Insets left="60.0" top="45.0" />
+                    </StackPane.margin>
+                </Label>
+
+                <!-- Pulsanti visibili solo per il CLIENTE -->
+                <VBox fx:id="boxCliente" spacing="80.0" visible="false" managed="false"
+                      maxHeight="-Infinity" maxWidth="-Infinity" StackPane.alignment="TOP_LEFT">
+                    <StackPane.margin>
+                        <Insets left="105.0" top="213.0" />
+                    </StackPane.margin>
+                    <children>
+                        <Button fx:id="btnRecensioni" mnemonicParsing="false"
+                                prefHeight="100.0" prefWidth="236.0"
+                                style="-fx-text-fill: #67886b;" text="Le tue RECENSIONI">
+                            <onAction>#onRecensioni</onAction>
+                            <font>
+                                <Font size="20.0" />
+                            </font>
+                        </Button>
+                        <Button fx:id="btnPreferiti" mnemonicParsing="false"
+                                prefHeight="100.0" prefWidth="236.0"
+                                style="-fx-text-fill: #67886b;" text="I tuoi PREFERITI">
+                            <onAction>#onPreferiti</onAction>
+                            <font>
+                                <Font size="20.0" />
+                            </font>
+                        </Button>
+                        <Button fx:id="btnDati" mnemonicParsing="false"
+                                prefHeight="100.0" prefWidth="236.0"
+                                style="-fx-text-fill: #67886b;" text="I tuoi DATI">
+                            <onAction>#onDati</onAction>
+                            <font>
+                                <Font size="20.0" />
+                            </font>
+                        </Button>
+                    </children>
+                </VBox>
+
+            </children>
+        </StackPane>
+
+        <!-- ============ PANNELLO DESTRO ============ -->
+        <VBox spacing="20.0" HBox.hgrow="ALWAYS">
+            <padding>
+                <Insets bottom="30.0" left="35.0" right="35.0" top="25.0" />
+            </padding>
+            <children>
+
+                <TextField fx:id="txtRicerca" prefHeight="42.0" promptText="Ricerca ristorante ..." />
+
+                <HBox spacing="40.0" VBox.vgrow="ALWAYS">
+                    <children>
+
+                        <!-- Filtri avanzati -->
+                        <TitledPane fx:id="paneFiltri" animated="false" prefWidth="415.0"
+                                    text="Filtri avanzati" collapsible="true" maxHeight="-Infinity">
+                            <content>
+                                <VBox spacing="6.0" style="-fx-background-color: #f4f4f4;">
+                                    <padding>
+                                        <Insets bottom="10.0" left="6.0" right="6.0" top="4.0" />
+                                    </padding>
+                                    <children>
+                                        <Label text="Tipo di cucina:" />
+                                        <ComboBox fx:id="cmbCucina" prefWidth="188.0" />
+
+                                        <Label text="Prezzo minimo (€):" />
+                                        <TextField fx:id="txtPrezzoMin" maxWidth="68.0" />
+
+                                        <Label text="Prezzo massimo (€):" />
+                                        <TextField fx:id="txtPrezzoMax" maxWidth="68.0" />
+
+                                        <CheckBox fx:id="chkDelivery" mnemonicParsing="false" text="Delivery">
+                                            <VBox.margin>
+                                                <Insets top="6.0" />
+                                            </VBox.margin>
+                                        </CheckBox>
+                                        <CheckBox fx:id="chkPrenotazione" mnemonicParsing="false" text="Prenotazione" />
+
+                                        <Label text="Stelle:" />
+                                        <ComboBox fx:id="cmbStelle" prefWidth="188.0" />
+
+                                        <Label text="Inserisci città:" />
+                                        <ComboBox fx:id="cmbCitta" editable="true" prefWidth="188.0" />
+                                    </children>
+                                </VBox>
+                            </content>
+                        </TitledPane>
+
+                        <!-- Lista risultati -->
+                        <ListView fx:id="listaRistoranti" HBox.hgrow="ALWAYS" />
+
+                    </children>
+                </HBox>
+
+                <!-- Pulsanti visibili solo per il GUEST -->
+                <HBox fx:id="boxGuest" alignment="CENTER" spacing="150.0"
+                      prefHeight="100.0" minHeight="100.0">
+                    <children>
+                        <Button fx:id="btnLogin" mnemonicParsing="false" onAction="#onLogin"
+                                prefHeight="100.0" prefWidth="270.0"
+                                style="-fx-background-color: #67886b; -fx-text-fill: white;" text="Login">
+                            <font>
+                                <Font size="24.0" />
+                            </font>
+                        </Button>
+                        <Button fx:id="btnAccedi" mnemonicParsing="false" onAction="#onAccedi"
+                                prefHeight="100.0" prefWidth="270.0"
+                                style="-fx-background-color: #67886b; -fx-text-fill: white;" text="Accedi">
+                            <font>
+                                <Font size="24.0" />
+                            </font>
+                        </Button>
+                    </children>
+                </HBox>
+
+            </children>
+        </VBox>
+    </children>
+</HBox>

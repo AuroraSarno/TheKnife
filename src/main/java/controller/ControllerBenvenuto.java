@@ -1,5 +1,6 @@
 package controller;
 
+import ClientTK.Sessione;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -15,66 +16,34 @@ public class ControllerBenvenuto {
     @FXML
     private Button btnLogin;
     @FXML
-    private Button btnRegistrati;
+    private Button btnRegistrazione;
     @FXML
     private Button btnGuest;
-    @FXML
-    private AnchorPane paneSfondo;
-    @FXML
-    private HBox hboxBottoni;
 
-    public void initialize() {
-        // ... (qui tieni il codice che avevi già scritto per far caricare lo sfondo) ...
-
-        // Aggiungiamo un "Listener" (ascoltatore) alla larghezza dell'AnchorPane
-        paneSfondo.widthProperty().addListener((obs, oldVal, newVal) -> {
-
-            // Calcoliamo la nuova grandezza (es. il 2% della larghezza dello schermo)
-            // Sentiti libera di aumentare o diminuire questo 0.02 per tarare la grandezza
-            double grandezzaDinamica = newVal.doubleValue() * 0.02;
-
-            // Applichiamo la nuova misura all'HBox.
-            // Dato che i bottoni usano gli "em", si gonfieranno automaticamente a cascata!
-            hboxBottoni.setStyle("-fx-font-size: " + grandezzaDinamica + "px;");
-        });
+    //metodo da riutilizzare per cambio scena in base al percorso
+    private void cambiaScena(ActionEvent event, String percorsoFXML) throws IOException{
+        Parent root= FXMLLoader.load(getClass().getResource(percorsoFXML));
+        Stage currentStage=(Stage)((Node)event.getSource()).getScene().getWindow();
+        Scene scene=new Scene(root, currentStage.getWidth(), currentStage.getHeight());
+        currentStage.setScene(scene);
+        currentStage.show();
     }
+
     @FXML
     public void actionLogin(ActionEvent event) throws IOException {
-        //carico il file FXML della schermata login
-        Parent loginRoot = FXMLLoader.load(getClass().getResource("Login.fxml"));
-        Scene loginScene = new Scene(loginRoot);
-
-        //prendo la schermata attuali tramite bottone
-        Stage currentStage = (Stage)((Node)event.getSource()).getScene().getWindow();
-
-        //imposto la nuova schermata
-        currentStage.setScene(loginScene);
-        currentStage.show();
+        String percorsoFXML = "/graficaFXML/autenticazione/Login.fxml";
+        cambiaScena(event, percorsoFXML);
     }
     @FXML
-    public void actionRegistrati(ActionEvent event) throws IOException {
-        //carico il file FXML della schermata login
-        Parent loginRoot = FXMLLoader.load(getClass().getResource("Registrazione.fxml"));
-        Scene loginScene = new Scene(loginRoot);
-
-        //prendo la schermata attuali tramite bottone
-        Stage currentStage = (Stage)((Node)event.getSource()).getScene().getWindow();
-
-        //imposto la nuova schermata
-        currentStage.setScene(loginScene);
-        currentStage.show();
+    public void actionRegistrazione(ActionEvent event) throws IOException {
+        String percorsoFXML = "/graficaFXML/autenticazione/Registrazione.fxml";
+        cambiaScena(event, percorsoFXML);
     }
     @FXML
     public void actionGuest(ActionEvent event) throws IOException {
-        //carico il file FXML della schermata login
-        Parent loginRoot = FXMLLoader.load(getClass().getResource("Ricerca.fxml"));
-        Scene loginScene = new Scene(loginRoot);
-
-        //prendo la schermata attuali tramite bottone
-        Stage currentStage = (Stage)((Node)event.getSource()).getScene().getWindow();
-
-        //imposto la nuova schermata
-        currentStage.setScene(loginScene);
-        currentStage.show();
+        //cambiare ricerca con percorso home creato da greta
+        //Sessione.getInstance().logout(); -> per essere sicuri che non rimangano utenti loggati
+        String percorsoFXML = "/graficaFXML/ricerca/Ricerca.fxml";
+        cambiaScena(event, percorsoFXML);
     }
 }
