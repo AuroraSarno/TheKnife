@@ -12,6 +12,8 @@
         <maven.compiler.source>26</maven.compiler.source>
         <maven.compiler.target>26</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- Classe main di default -->
+        <main.class>ClientTK.ClientTK</main.class>
     </properties>
 
     <dependencies>
@@ -31,6 +33,7 @@
             <version>21.0.2</version>
         </dependency>
     </dependencies>
+
     <build>
         <plugins>
             <plugin>
@@ -38,9 +41,31 @@
                 <artifactId>javafx-maven-plugin</artifactId>
                 <version>0.0.8</version>
                 <configuration>
-                    <mainClass>ClientTK.ClientTK</mainClass>
+                    <mainClass>${main.class}</mainClass>
                 </configuration>
             </plugin>
         </plugins>
     </build>
+
+    <!-- Profili per diverse modalità di esecuzione -->
+    <profiles>
+        <!-- Profilo per test UI senza server -->
+        <profile>
+            <id>test-ui</id>
+            <properties>
+                <main.class>controller.TestRegistrazione</main.class>
+            </properties>
+        </profile>
+
+        <!-- Profilo per app completa (default) -->
+        <profile>
+            <id>app</id>
+            <activation>
+                <activeByDefault>true</activeByDefault>
+            </activation>
+            <properties>
+                <main.class>ClientTK.ClientTK</main.class>
+            </properties>
+        </profile>
+    </profiles>
 </project>
