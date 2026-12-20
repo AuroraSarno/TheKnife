@@ -1,16 +1,15 @@
 package controller;
 
 import java.io.IOException;
-import java.rmi.NotBoundException;
-import java.rmi.RemoteException;
-import java.rmi.registry.LocateRegistry;
-import java.rmi.registry.Registry;
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.function.Consumer;
-
+import ClientTK.ConnessioneRMI;
+import ClientTK.Sessione;
+import ClientTK.TheKnifeInterface;
+import ServerTK.Modelli.Citta;
 import ServerTK.Modelli.Ristorante;
-import ServerTK.RMI.TheKnifeInterface;
+import ServerTK.Modelli.Utente;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
@@ -32,14 +31,9 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.util.Duration;
+import javafx.event.ActionEvent;
 
 public class UtentiController {
-
-    /** Cartelle degli FXML dentro resources: adattale al tuo progetto. */
-    private static final String VIEW_PATH = "/it/theknife/view/";
-    private static final String POPUP_PATH = VIEW_PATH + "popup/";
-
-    private static final String TUTTE = "Tutte";
 
     // Blocchi che cambiano in base all'utente
     @FXML private VBox boxCliente;   // Recensioni / Preferiti / Dati
@@ -57,31 +51,27 @@ public class UtentiController {
     @FXML private TextField txtRicerca;
     @FXML private TitledPane paneFiltri;
     @FXML private ComboBox<String> cmbCucina;
+    @FXML private ComboBox<String> cmbNazione;
     @FXML private TextField txtPrezzoMin;
     @FXML private TextField txtPrezzoMax;
     @FXML private CheckBox chkDelivery;
     @FXML private CheckBox chkPrenotazione;
     @FXML private ComboBox<String> cmbStelle;
-    @FXML private ComboBox<String> cmbCitta;
+    @FXML private ComboBox<Citta> cmbCitta;
     @FXML private ListView<Ristorante> listaRistoranti;
 
-    /** Proxy RMI per comunicare con il server */
-    private TheKnifeInterface serverRMI;
-
-    /** Id dell'utente loggato, null se guest. */
-    private Integer idUtente;
-
-    /** Aspetta 300 ms dall'ultima modifica prima di interrogare il database. */
+    /** Aspetta 300 ms dall'ultima modifica prima di interrogare il database */
     private final PauseTransition ritardoRicerca = new PauseTransition(Duration.millis(300));
 
-    // ================= INIZIALIZZAZIONE =================
+    // INIZIALIZZAZIONE
 
     @FXML
     public void initialize() {
-        // Connetti al server RMI
-        connettServer();
+        Utente utenteLoggato = Sessione.getInstance().getUtenteLoggato();
+        setModalita(utenteLoggato!=null);
 
-        cmbStelle.setItems(FXCollections.observableArrayList(TUTTE, "1", "2", "3", "4", "5"));
+
+        cmbStelle.setItems(FXCollections.observableArrayList("TUTTE", "1", "2", "3", "4", "5"));
         cmbStelle.getSelectionModel().selectFirst();
 
         ritardoRicerca.setOnFinished(e -> cerca());
@@ -100,17 +90,6 @@ public class UtentiController {
         cerca();
     }
 
-    /** Stabilisce la connessione al server RMI */
-    private void connettServer() {
-        try {
-            Registry registry = LocateRegistry.getRegistry("localhost", 1099);
-            serverRMI = (TheKnifeInterface) registry.lookup("TheKnife");
-        } catch (RemoteException | NotBoundException e) {
-            mostraErrore("Impossibile connettersi al server RMI", e);
-        }
-    }
-
-    // ================= MODALITA' GUEST / CLIENTE =================
 
     /**
      * Va chiamato da chi carica la home, subito dopo loader.load() e prima di
@@ -124,49 +103,113 @@ public class UtentiController {
         boxGuest.setManaged(!cliente);
     }
 
-    /** Alternativa a setModalita: passa l'id dell'utente loggato, oppure null per il guest. */
-    public void impostaUtente(Integer idUtente) {
-        this.idUtente = idUtente;
-        setModalita(idUtente != null);
-    }
-
-    public Integer getIdUtente() {
-        return idUtente;
-    }
-
-    // ================= RICERCA (DATABASE) =================
+    // RICERCA (DATABASE)
 
     private void caricaFiltri() {
-        inBackground(() -> serverRMI.getTipiCucinaLista(), cucine -> {
-            cmbCucina.getItems().setAll(TUTTE);
-            cmbCucina.getItems().addAll(cucine);
+        // Recupero dinamicamente lo stub dal registro RMI
+        TheKnifeInterface theKnife = ConnessioneRMI.getServer();
+
+        // Tipi di cucina (String)
+        inBackground(() -> theKnife.getTipiCucinaLista(), cucine -> {
+            cmbCucina.getItems().clear();
+            cmbCucina.getItems().add("Tutte");
+            if (cucine != null) {
+                cmbCucina.getItems().addAll(cucine);
+            }
             cmbCucina.getSelectionModel().selectFirst();
         });
-        inBackground(() -> serverRMI.getTipiCucinaLista(), citta -> cmbCitta.getItems().setAll(citta));
+
+        // Nazioni per il boxNazione
+        inBackground(() -> theKnife.listaNazione(), nazioni -> {
+            cmbNazione.getItems().clear();
+            if (nazioni != null) {
+                cmbNazione.getItems().addAll(nazioni);
+            }
+        });
+
+        // Il box città parte disabilitato finché non scelgo una nazione
+        cmbCitta.setDisable(true);
+
+        // Quando scelgo una nazione, carico le città relative
+        cmbNazione.setOnAction(event -> {
+            String nazioneSelezionata = cmbNazione.getValue();
+            if (nazioneSelezionata != null) {
+                TheKnifeInterface theKnifeInside = ConnessioneRMI.getServer();
+                inBackground(() -> theKnifeInside.listaCittaPerNazione(nazioneSelezionata), listaCitta -> {
+                    cmbCitta.getItems().clear();
+                    if (listaCitta != null) {
+                        cmbCitta.getItems().addAll(listaCitta);
+                        cmbCitta.setDisable(false);
+                    } else {
+                        cmbCitta.setDisable(true);
+                    }
+                });
+            } else {
+                cmbCitta.getItems().clear();
+                cmbCitta.setDisable(true);
+            }
+        });
     }
 
     private void cerca() {
-        // legge i filtri sul thread grafico...
-        String testo = txtRicerca.getText();
-        String cucina = filtroCombo(cmbCucina.getValue());
-        Double min = leggiPrezzo(txtPrezzoMin);
-        Double max = leggiPrezzo(txtPrezzoMax);
-        boolean delivery = chkDelivery.isSelected();
-        boolean prenotazione = chkPrenotazione.isSelected();
-        String stelleTxt = filtroCombo(cmbStelle.getValue());
-        Double stelle = stelleTxt == null ? null : Double.valueOf(stelleTxt);
-        String cittaTxt = cmbCitta.getEditor().getText();
-        Integer idCitta = cittaTxt == null || cittaTxt.isBlank() ? null : cittaTxt.hashCode();
+        TheKnifeInterface theKnife = ConnessioneRMI.getServer();
 
-        // ...e interroga il database in background
+        // nome ristorante
+        String testoGrezzo = txtRicerca.getText();
+        final String testoFiltro =
+                (testoGrezzo == null || testoGrezzo.isBlank()) ? null : testoGrezzo;
+
+        // tipo di cucina
+        final String cucinaFiltro = filtroCombo(cmbCucina.getValue());
+
+        // prezzi
+        final Double min = leggiPrezzo(txtPrezzoMin);
+        final Double max = leggiPrezzo(txtPrezzoMax);
+
+        // delivery/prenotazione (null = nessun filtro)
+        final Boolean delivery = chkDelivery.isSelected() ? true : null;
+        final Boolean prenotazione = chkPrenotazione.isSelected() ? true : null;
+
+        // stelle
+        String stelleTxt = filtroCombo(cmbStelle.getValue());
+        final Double stelleFiltro;
+        if (stelleTxt != null) {
+            Double tmp;
+            try {
+                tmp = Double.valueOf(stelleTxt);
+            } catch (NumberFormatException e) {
+                tmp = null;
+            }
+            stelleFiltro = tmp;
+        } else {
+            stelleFiltro = null;
+        }
+
+        // città
+        Citta citta = cmbCitta.getValue();
+        final Integer idCittaFiltro = (citta != null) ? citta.getId() : null;
+
+        // chiamata RMI in background
         inBackground(
-                () -> serverRMI.cercaRistoranti(testo, cucina, min, max, delivery, prenotazione, stelle, idCitta),
+                () -> theKnife.cercaRistoranti(
+                        testoFiltro,
+                        cucinaFiltro,
+                        min,
+                        max,
+                        delivery,
+                        prenotazione,
+                        stelleFiltro,
+                        idCittaFiltro
+                ),
                 (List<Ristorante> risultati) ->
-                        listaRistoranti.setItems(FXCollections.observableArrayList(risultati)));
+                        listaRistoranti.setItems(FXCollections.observableArrayList(
+                                risultati != null ? risultati : List.of()
+                        ))
+        );
     }
 
     private String filtroCombo(String valore) {
-        return (valore == null || valore.equals(TUTTE)) ? null : valore;
+        return (valore == null || valore.equals("Tutte")) ? null : valore;
     }
 
     /** Numero valido oppure null (campo vuoto o non numerico = nessun filtro). */
@@ -182,73 +225,54 @@ public class UtentiController {
         }
     }
 
-    // ================= GUEST: LOGIN / ACCEDI =================
+    //GUEST: LOGIN / ACCEDI
 
-    @FXML
-    private void onLogin() {
-        cambiaSchermata("Login.fxml");   // nome del tuo FXML di login
+    private void onLogin(ActionEvent event) throws IOException {
+        cambiaSchermata("/graficaFXML/autenticazione/Login.fxml");
     }
 
-    @FXML
-    private void onAccedi() {
-        cambiaSchermata("Accedi.fxml");  // nome del tuo FXML di accesso
+    private void onAccedi(ActionEvent event) throws IOException {
+        cambiaSchermata("/graficaFXML/autenticazione/Benvenuto.fxml");
     }
 
-    // ================= CLIENTE: POPUP =================
+    // CLIENTE: POPUP
 
-    @FXML
-    private void onRecensioni() {
-        apriPopup("Recensioni.fxml", "Le tue recensioni");
+    private void onRecensioni(ActionEvent event) throws IOException {
+        apriPopup("/graficaFXML/popup/Recensioni.fxml", "Le tue recensioni");
     }
 
-    @FXML
-    private void onPreferiti() {
-        apriPopup("Preferiti.fxml", "I tuoi preferiti");
+    private void onPreferiti(ActionEvent event) throws IOException {
+        apriPopup("/graficaFXML/popup/Preferiti.fxml", "I tuoi preferiti");
     }
 
-    @FXML
-    private void onDati() {
-        apriPopup("PopupDati.fxml", "I tuoi dati");
+    private void onDati(ActionEvent event) throws IOException {
+        apriPopup("/graficaFXML/popup/PopupDati.fxml", "I tuoi dati");
     }
 
-    // ================= UTILITY =================
+    // UTILITY
+
 
     /** Sostituisce il contenuto della finestra con un'altra schermata. */
-    private void cambiaSchermata(String fxml) {
-        try {
-            Parent root = FXMLLoader.load(getClass().getResource(VIEW_PATH + fxml));
-            Stage stage = (Stage) btnLogin.getScene().getWindow();
-            stage.getScene().setRoot(root);
-        } catch (IOException | NullPointerException e) {
-            mostraErrore("Impossibile aprire la schermata " + fxml, e);
-        }
+    private void cambiaSchermata(String fxml) throws IOException {
+        Parent root = FXMLLoader.load(getClass().getResource(fxml));
+        Stage stage = (Stage) btnLogin.getScene().getWindow();
+        stage.getScene().setRoot(root);
     }
 
-    /**
-     * Apre un popup modale (blocca la home finché non lo chiudi).
-     * Restituisce il controller del popup.
-     */
-    private <T> T apriPopup(String fxml, String titolo) {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource(POPUP_PATH + fxml));
-            Parent root = loader.load();
-            T controller = loader.getController();
+    /** Apre un popup modale (blocca la home finché non lo chiudi). */
+    private void apriPopup(String fxml, String titolo) throws IOException {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource(fxml));
+        Parent root = loader.load();
 
-            Stage popup = new Stage();
-            popup.setTitle(titolo);
-            popup.setScene(new Scene(root));
-            popup.initModality(Modality.APPLICATION_MODAL);
-            popup.initOwner(boxCliente.getScene().getWindow());
-            popup.showAndWait();
-
-            return controller;
-        } catch (IOException | NullPointerException e) {
-            mostraErrore("Impossibile aprire il popup " + fxml, e);
-            return null;
-        }
+        Stage popup = new Stage();
+        popup.setTitle(titolo);
+        popup.setScene(new Scene(root));
+        popup.initModality(Modality.APPLICATION_MODAL);
+        popup.initOwner(boxCliente.getScene().getWindow());
+        popup.showAndWait();
     }
 
-    /** Esegue una operazione lenta (database) fuori dal thread grafico. */
+    /** Esegue una operazione lenta (server) fuori dal thread grafico. */
     private <T> void inBackground(Callable<T> lavoro, Consumer<T> alTermine) {
         Task<T> task = new Task<>() {
             @Override
@@ -257,7 +281,7 @@ public class UtentiController {
             }
         };
         task.setOnSucceeded(e -> alTermine.accept(task.getValue()));
-        task.setOnFailed(e -> mostraErrore("Errore di accesso al database", task.getException()));
+        task.setOnFailed(e -> mostraErrore("Errore di accesso al server", task.getException()));
         Thread t = new Thread(task);
         t.setDaemon(true);
         t.start();
