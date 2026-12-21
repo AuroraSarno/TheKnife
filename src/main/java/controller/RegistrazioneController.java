@@ -115,8 +115,9 @@ public class RegistrazioneController {
         String password = txtPassword.getText();
         String nome = txtNome.getText().trim();
         String cognome = txtCognome.getText().trim();
-        LocalDate dataNascita = dateBirthday.getValue();
+        LocalDate dataNascita = dateBirthday.getValue(); //può essere null
         String domicilio = txtDomicilio.getText().trim();
+        Date dataUtil = null;
 
         RadioButton selezionato = (RadioButton) SceltaRuolo.getSelectedToggle();
 
@@ -125,11 +126,11 @@ public class RegistrazioneController {
             //campi vuoti
 
         if (username.isEmpty() || password.isEmpty() || nome.isEmpty() ||
-                cognome.isEmpty() || dataNascita == null || domicilio.isEmpty()) {
+                cognome.isEmpty() || domicilio.isEmpty()) {
             Alert alert = new Alert(Alert.AlertType.WARNING);
             alert.setTitle("Campi mancanti");
             alert.setHeaderText("Attenzione!");
-            alert.setContentText("Tutti i campi sono obbligatori!");
+            alert.setContentText("Tutti i campi, tranne la data di nascita, sono obbligatori!");
             alert.showAndWait();
             return;
         }
@@ -154,8 +155,11 @@ public class RegistrazioneController {
             ruolo = Utente.Ruolo.RISTORATORE;
         }
 
-        //Conversione data da LocalDate a Date
-        Date dataUtil = Date.from(dataNascita.atStartOfDay(ZoneId.systemDefault()).toInstant());
+        //Conversione data da LocalDate a Date (se presente)
+
+        if(dataNascita != null) {
+            dataUtil = Date.from(dataNascita.atStartOfDay(ZoneId.systemDefault()).toInstant());
+        }
 
         //Registrazione tramite RMI dell'utente nel database
 

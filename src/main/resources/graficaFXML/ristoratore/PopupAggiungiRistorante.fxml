@@ -3,6 +3,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.Cursor?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.RadioButton?>
 <?import javafx.scene.control.ScrollPane?>
@@ -14,6 +15,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
+<?import javafx.scene.text.Text?>
 
 <ScrollPane fitToHeight="true" fitToWidth="true" prefHeight="700.0" prefWidth="600.0" style="-fx-background-color: #618569; -fx-border-color: transparent; -fx-padding: 0;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.PopupAggiungiRistoranteController">
     <content>
@@ -24,7 +26,7 @@
                         <Insets left="20.0" top="20.0" />
                     </VBox.margin>
                <children>
-                  <Button mnemonicParsing="false" style="-fx-background-color: trasparent;">
+                  <Button fx:id="btnChiudi" mnemonicParsing="false" onAction="#actionChiudi" style="-fx-background-color: transparent;">
                      <graphic>
                         <ImageView fitHeight="25.0" fitWidth="25.0" pickOnBounds="true" preserveRatio="true">
                            <image>
@@ -41,159 +43,267 @@
                   </Button>
                </children>
                 </HBox>
-                <Label text="Aggiunti ristorante" textFill="WHITE">
+                <Label text="Aggiungi ristorante" textFill="WHITE">
                     <font>
                         <Font name="Georgia" size="30.0" />
                     </font>
                 </Label>
-                <VBox alignment="CENTER" maxWidth="700.0" spacing="90.0" style="-fx-background-color: ivory; -fx-background-radius: 40; -fx-border-color: #2d4033; -fx-border-width: 15; -fx-border-radius: 15;">
+                <VBox alignment="CENTER" maxWidth="700.0" spacing="60.0" style="-fx-background-color: ivory; -fx-background-radius: 40; -fx-border-color: #2d4033; -fx-border-width: 15; -fx-border-radius: 15;">
                     <children>
+                  <VBox alignment="TOP_RIGHT" prefHeight="200.0" prefWidth="100.0" spacing="5.0">
+                     <children>
+                              <HBox alignment="CENTER" prefHeight="120.0" spacing="50.0">
+                                  <children>
+                                      <Label prefWidth="180.0" text="Nome">
+                                          <font>
+                                              <Font name="Georgia" size="20.0" />
+                                          </font>
+                                      </Label>
+                                      <TextField fx:id="testoNome" minHeight="40.0" prefHeight="40.0" prefWidth="300.0">
+                                          <font>
+                                              <Font size="16.0" />
+                                          </font>
+                                      </TextField>
+                                  </children>
+                                  <VBox.margin>
+                                      <Insets />
+                                  </VBox.margin>
+                              </HBox>
+                        <Text fx:id="erroreNome" fill="#ae1919" strokeType="OUTSIDE" strokeWidth="0.0" text="Il campo non può essere vuoto">
+                           <VBox.margin>
+                              <Insets />
+                           </VBox.margin>
+                        </Text>
+                     </children>
+                  </VBox>
+                  <VBox alignment="TOP_RIGHT" prefHeight="200.0" prefWidth="100.0" spacing="5.0">
+                     <children>
+                              <HBox alignment="CENTER" prefHeight="120.0" spacing="50.0">
+                                  <children>
+                                      <Label prefWidth="180.0" text="Indirizzo">
+                                          <font>
+                                              <Font name="Georgia" size="20.0" />
+                                          </font>
+                                      </Label>
+                              <TextField fx:id="testoIndirizzo" minHeight="40.0" prefHeight="40.0" prefWidth="300.0">
+                                 <font>
+                                    <Font size="16.0" />
+                                 </font>
+                              </TextField>
+                                  </children>
+                                  <VBox.margin>
+                                      <Insets />
+                                  </VBox.margin>
+                              </HBox>
+                        <Text fx:id="erroreIndirizzo" fill="#ae1919" strokeType="OUTSIDE" strokeWidth="0.0" text="Il campo non può essere vuoto" />
+                     </children>
+                  </VBox>
+                  <VBox alignment="TOP_RIGHT" prefHeight="200.0" prefWidth="100.0" spacing="5.0">
+                     <children>
                         <HBox alignment="CENTER" prefHeight="120.0" spacing="50.0">
-                            <children>
-                                <Label prefWidth="180.0" text="Nome">
-                                    <font>
-                                        <Font name="Georgia" size="20.0" />
-                                    </font>
-                                </Label>
-                                <TextField fx:id="txtUsername" minHeight="40.0" prefHeight="40.0" prefWidth="300.0">
-                                    <font>
-                                        <Font size="16.0" />
-                                    </font>
-                                </TextField>
-                            </children>
-                            <VBox.margin>
-                                <Insets top="30.0" />
-                            </VBox.margin>
+                           <children>
+                              <Label prefWidth="180.0" text="Nazione">
+                                 <font>
+                                    <Font name="Georgia" size="20.0" />
+                                 </font>
+                                 <HBox.margin>
+                                    <Insets />
+                                 </HBox.margin>
+                              </Label>
+                              <ComboBox fx:id="boxNazione" minHeight="40.0" prefHeight="40.0" prefWidth="300.0" />
+                           </children>
+                           <VBox.margin>
+                              <Insets />
+                           </VBox.margin>
                         </HBox>
+                        <Text fx:id="erroreNazione" fill="#ae1919" strokeType="OUTSIDE" strokeWidth="0.0" text="Selezionare un'opzione" />
+                     </children>
+                  </VBox>
+                  <VBox alignment="TOP_RIGHT" prefHeight="200.0" prefWidth="100.0" spacing="5.0">
+                     <children>
                         <HBox alignment="CENTER" prefHeight="120.0" spacing="50.0">
-                            <children>
-                                <Label prefWidth="180.0" text="Indirizzo">
-                                    <font>
-                                        <Font name="Georgia" size="20.0" />
-                                    </font>
-                                </Label>
-                        <TextField fx:id="txtNome1" minHeight="40.0" prefHeight="40.0" prefWidth="300.0">
-                           <font>
-                              <Font size="16.0" />
-                           </font>
-                        </TextField>
-                            </children>
-                            <VBox.margin>
-                                <Insets top="30.0" />
-                            </VBox.margin>
+                           <children>
+                              <Label prefWidth="180.0" text="Città">
+                                 <font>
+                                    <Font name="Georgia" size="20.0" />
+                                 </font>
+                              </Label>
+                              <ComboBox fx:id="boxCitta" minHeight="40.0" prefHeight="40.0" prefWidth="300.0" />
+                           </children>
+                           <VBox.margin>
+                              <Insets />
+                           </VBox.margin>
                         </HBox>
-                        <HBox alignment="CENTER" prefHeight="120.0" spacing="50.0">
+                        <Text fx:id="erroreCitta" fill="#ae1919" strokeType="OUTSIDE" strokeWidth="0.0" text="Selezionare un'opzione" />
+                     </children>
+                  </VBox>
+                  <VBox alignment="TOP_RIGHT" prefHeight="200.0" prefWidth="100.0" spacing="5.0">
+                     <children>
+                              <HBox alignment="CENTER" prefHeight="120.0" spacing="50.0">
+                                  <children>
+                                      <Label prefWidth="180.0" text="Latitudine">
+                                          <font>
+                                              <Font name="Georgia" size="20.0" />
+                                          </font>
+                                      </Label>
+                                      <TextField fx:id="testoLatitudine" minHeight="40.0" prefWidth="300.0">
+                                          <font>
+                                              <Font size="16.0" />
+                                          </font>
+                                      </TextField>
+                                  </children>
+                                  <VBox.margin>
+                                      <Insets />
+                                  </VBox.margin>
+                              </HBox>
+                        <Text fx:id="erroreLatitudine" fill="#ae1919" strokeType="OUTSIDE" strokeWidth="0.0" text="Il campo non può essere vuoto" />
+                     </children>
+                  </VBox>
+                  <VBox alignment="TOP_RIGHT" prefHeight="200.0" prefWidth="100.0" spacing="5.0">
+                     <children>
+                              <HBox alignment="CENTER" prefHeight="120.0" spacing="50.0">
+                                  <children>
+                                      <Label prefWidth="180.0" text="Longitudine">
+                                          <font>
+                                              <Font name="Georgia" size="20.0" />
+                                          </font>
+                                      </Label>
+                                      <TextField fx:id="testoLongitudine" minHeight="40.0" prefWidth="300.0">
+                                          <font>
+                                              <Font size="20.0" />
+                                          </font>
+                                      </TextField>
+                                  </children>
+                                  <VBox.margin>
+                                      <Insets />
+                                  </VBox.margin>
+                              </HBox>
+                        <Text fx:id="erroreLongitudine" fill="#ae1919" strokeType="OUTSIDE" strokeWidth="0.0" text="Il campo non può essere vuoto" />
+                     </children>
+                  </VBox>
+                        <VBox alignment="TOP_RIGHT" prefHeight="200.0" prefWidth="100.0" spacing="5.0">
                             <children>
-                                <Label prefWidth="180.0" text="Latitudine">
-                                    <font>
-                                        <Font name="Georgia" size="20.0" />
-                                    </font>
-                                </Label>
-                                <TextField fx:id="txtNome" minHeight="40.0" prefWidth="300.0">
-                                    <font>
-                                        <Font size="16.0" />
-                                    </font>
-                                </TextField>
+                                <HBox alignment="CENTER" prefHeight="120.0" spacing="50.0">
+                                    <children>
+                                        <Label prefWidth="180.0" text="Tipo cucina">
+                                            <font>
+                                                <Font name="Georgia" size="20.0" />
+                                            </font>
+                                            <HBox.margin>
+                                                <Insets />
+                                            </HBox.margin>
+                                        </Label>
+                                        <ComboBox fx:id="boxTipoCucina" minHeight="40.0" prefHeight="40.0" prefWidth="300.0" />
+                                    </children>
+                                    <VBox.margin>
+                                        <Insets />
+                                    </VBox.margin>
+                                </HBox>
+                                <Text fx:id="erroreTipoCucina" fill="#ae1919" strokeType="OUTSIDE" strokeWidth="0.0" text="Selezionare un'opzione" />
                             </children>
-                            <VBox.margin>
-                                <Insets top="30.0" />
-                            </VBox.margin>
-                        </HBox>
-                        <HBox alignment="CENTER" prefHeight="120.0" spacing="50.0">
-                            <children>
-                                <Label prefWidth="180.0" text="Longitudine">
-                                    <font>
-                                        <Font name="Georgia" size="20.0" />
-                                    </font>
-                                </Label>
-                                <TextField fx:id="txtCognome" minHeight="40.0" prefWidth="300.0">
-                                    <font>
-                                        <Font size="20.0" />
-                                    </font>
-                                </TextField>
-                            </children>
-                            <VBox.margin>
-                                <Insets top="30.0" />
-                            </VBox.margin>
-                        </HBox>
-                        <HBox alignment="CENTER" prefHeight="120.0" spacing="50.0">
-                            <children>
-                                <Label prefWidth="250.0" text="Prezzo medio">
-                                    <font>
-                                        <Font name="Georgia" size="20.0" />
-                                    </font>
-                                </Label>
-                        <Slider max="200.0" minHeight="40.0" prefWidth="300.0" showTickLabels="true" showTickMarks="true" />
-                            </children>
-                            <VBox.margin>
-                                <Insets top="30.0" />
-                            </VBox.margin>
-                        </HBox>
-                        <HBox alignment="CENTER" prefHeight="120.0" spacing="50.0">
-                            <children>
-                                <Label prefWidth="180.0" text="Delivery">
-                                    <font>
-                                        <Font name="Georgia" size="20.0" />
-                                    </font>
-                                </Label>
-                        <RadioButton fx:id="btnRistoratore1" mnemonicParsing="false" text="Si">
-                           <font>
-                              <Font name="Georgia" size="16.0" />
-                           </font>
-                           <cursor>
-                              <Cursor fx:constant="HAND" />
-                           </cursor>
-                           <toggleGroup>
-                              <ToggleGroup fx:id="SceltaDelivery" />
-                           </toggleGroup>
-                        </RadioButton>
-                        <RadioButton fx:id="btnCliente1" mnemonicParsing="false" text="No" toggleGroup="$SceltaDelivery">
-                           <font>
-                              <Font name="Georgia" size="16.0" />
-                           </font>
-                           <cursor>
-                              <Cursor fx:constant="HAND" />
-                           </cursor>
-                        </RadioButton>
-                            </children>
-                            <VBox.margin>
-                                <Insets />
-                            </VBox.margin>
-                        </HBox>
-                        <HBox alignment="CENTER" prefHeight="120.0" spacing="50.0">
-                            <children>
-                                <Label prefWidth="180.0" text="Prenotazione">
-                                    <font>
-                                        <Font name="Georgia" size="20.0" />
-                                    </font>
-                                </Label>
-                                <RadioButton fx:id="btnRistoratore" mnemonicParsing="false" text="Si">
-                                    <font>
-                                        <Font name="Georgia" size="16.0" />
-                                    </font>
-                                    <cursor>
-                                        <Cursor fx:constant="HAND" />
-                                    </cursor>
-                           <toggleGroup>
-                              <ToggleGroup fx:id="SceltaPrenotazione" />
-                           </toggleGroup>
-                                </RadioButton>
-                                <RadioButton fx:id="btnCliente" layoutX="160.0" layoutY="10.0" mnemonicParsing="false" text="No" toggleGroup="$SceltaPrenotazione">
-                                    <font>
-                                        <Font name="Georgia" size="16.0" />
-                                    </font>
-                                    <cursor>
-                                        <Cursor fx:constant="HAND" />
-                                    </cursor>
-                                </RadioButton>
-                            </children>
-                            <VBox.margin>
-                                <Insets />
-                            </VBox.margin>
-                        </HBox>
-                        <HBox alignment="CENTER" layoutX="25.0" layoutY="1213.0" prefHeight="120.0" spacing="100.0">
-                            <children>
-                                <Button mnemonicParsing="false" style="-fx-background-radius: 10;" text="Aggiungi ristorante" textFill="#618569">
+                        </VBox>
+                  <VBox alignment="TOP_RIGHT" prefHeight="200.0" prefWidth="100.0" spacing="5.0">
+                     <children>
+                              <HBox alignment="CENTER" prefHeight="120.0" spacing="40.0">
+                                  <children>
+                                      <Label prefWidth="180.0" text="Prezzo medio">
+                                          <font>
+                                              <Font name="Georgia" size="20.0" />
+                                          </font>
+                                      </Label>
+                                      <HBox alignment="CENTER_LEFT" prefWidth="300.0" spacing="15.0">
+                                          <children>
+                                              <Slider fx:id="prezzoMedio" max="200.0" minHeight="40.0" prefWidth="230.0" showTickLabels="true" showTickMarks="true" />
+                                              <Label fx:id="valorePrezzoMedio" prefWidth="55.0" text="0 €">
+                                                  <font>
+                                                      <Font name="Georgia" size="18.0" />
+                                                  </font>
+                                              </Label>
+                                          </children>
+                                      </HBox>
+                                  </children>
+                                  <VBox.margin>
+                                      <Insets />
+                                  </VBox.margin>
+                              </HBox>
+                        <Text fx:id="errorePrezzoMedio" fill="#ae1919" strokeType="OUTSIDE" strokeWidth="0.0" text="Selezionare un prezzo medio maggiore di 0" />
+                     </children>
+                  </VBox>
+                  <VBox alignment="TOP_RIGHT" prefHeight="200.0" prefWidth="100.0" spacing="5.0">
+                     <children>
+                              <HBox alignment="CENTER" prefHeight="120.0" spacing="50.0">
+                                  <children>
+                                      <Label prefWidth="180.0" text="Delivery">
+                                          <font>
+                                              <Font name="Georgia" size="20.0" />
+                                          </font>
+                                      </Label>
+                              <RadioButton fx:id="btnDeliverySi" mnemonicParsing="false" text="Si">
+                                 <font>
+                                    <Font name="Georgia" size="16.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                                 <toggleGroup>
+                                    <ToggleGroup fx:id="SceltaDelivery" />
+                                 </toggleGroup>
+                              </RadioButton>
+                              <RadioButton fx:id="btnDeliveryNo" mnemonicParsing="false" text="No" toggleGroup="$SceltaDelivery">
+                                 <font>
+                                    <Font name="Georgia" size="16.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </RadioButton>
+                                  </children>
+                                  <VBox.margin>
+                                      <Insets />
+                                  </VBox.margin>
+                              </HBox>
+                        <Text fx:id="erroreDelivery" fill="#ae1919" strokeType="OUTSIDE" strokeWidth="0.0" text="Selezionare una scelta" />
+                     </children>
+                  </VBox>
+                  <VBox alignment="TOP_RIGHT" prefHeight="200.0" prefWidth="100.0" spacing="5.0">
+                     <children>
+                              <HBox alignment="CENTER" prefHeight="120.0" spacing="50.0">
+                                  <children>
+                                      <Label prefWidth="180.0" text="Prenotazione">
+                                          <font>
+                                              <Font name="Georgia" size="20.0" />
+                                          </font>
+                                      </Label>
+                                      <RadioButton fx:id="btnPrenotazioneSi" mnemonicParsing="false" text="Si">
+                                          <font>
+                                              <Font name="Georgia" size="16.0" />
+                                          </font>
+                                          <cursor>
+                                              <Cursor fx:constant="HAND" />
+                                          </cursor>
+                                 <toggleGroup>
+                                    <ToggleGroup fx:id="SceltaPrenotazione" />
+                                 </toggleGroup>
+                                      </RadioButton>
+                                      <RadioButton fx:id="btnPrenotazioneNo" layoutX="160.0" layoutY="10.0" mnemonicParsing="false" text="No" toggleGroup="$SceltaPrenotazione">
+                                          <font>
+                                              <Font name="Georgia" size="16.0" />
+                                          </font>
+                                          <cursor>
+                                              <Cursor fx:constant="HAND" />
+                                          </cursor>
+                                      </RadioButton>
+                                  </children>
+                                  <VBox.margin>
+                                      <Insets />
+                                  </VBox.margin>
+                              </HBox>
+                        <Text fx:id="errorePrenotazione" fill="#ae1919" strokeType="OUTSIDE" strokeWidth="0.0" text="Selezionare una scelta" />
+                     </children>
+                  </VBox>
+                  <VBox alignment="CENTER" prefHeight="200.0" prefWidth="100.0" spacing="10.0">
+                     <children>
+                                <Button fx:id="btnAggiuntaRistorante" onAction="#actionAggiungi" mnemonicParsing="false" style="-fx-background-radius: 10;" text="Aggiungi ristorante" textFill="#618569">
                                     <font>
                                         <Font size="25.0" />
                                     </font>
@@ -201,8 +311,9 @@
                                         <Cursor fx:constant="HAND" />
                                     </cursor>
                                 </Button>
-                            </children>
-                        </HBox>
+                        <Text fx:id="erroreAggiunta" fill="#ae1919" strokeType="OUTSIDE" strokeWidth="0.0" text="Qualcosa è andato storto, riprovare" />
+                     </children>
+                  </VBox>
                     </children>
                     <opaqueInsets>
                         <Insets />

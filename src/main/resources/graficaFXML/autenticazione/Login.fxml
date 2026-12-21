@@ -71,7 +71,7 @@
                   <Insets left="200.0" top="-40.0" />
                </VBox.margin>
             </Text>
-            <Hyperlink alignment="CENTER" prefHeight="33.0" prefWidth="696.0" text="Non hai ancora un account? Registrati" textFill="#618569">
+            <Hyperlink alignment="CENTER" prefHeight="33.0" prefWidth="696.0" onAction="#actionLinkRegistrazione" text="Non hai ancora un account? Registrati" textFill="#618569">
                <font>
                   <Font size="16.0" />
                </font>

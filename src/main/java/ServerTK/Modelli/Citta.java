@@ -43,4 +43,7 @@ public class Citta {
     public void setLongitude(double longitude) {
         this.longitude = longitude;
     }
+    public String toString(){
+        return this.nome;
+    }
 }

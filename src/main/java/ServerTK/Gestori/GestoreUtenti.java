@@ -5,6 +5,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Date;
+import org.mindrot.jbcrypt.BCrypt;
 
 import ServerTK.Modelli.Utente;
 import ServerTK.Modelli.Utente.Ruolo;
@@ -14,15 +15,16 @@ public class GestoreUtenti {
     //metodi
     //metodo per inserire utente nella tabella Utenti
     public boolean registrazione(String username, String nome, String cognome, String password, String domicilio, Date data, Ruolo ruolo) {
+        String hashPassword = BCrypt.hashpw(password, BCrypt.gensalt(12));
         String query= "INSERT into Utenti VALUES(?,?,?,?,?,?,?)";
-        try(Connection connection= ConnessioneDatabase.getConnection();) {
-            PreparedStatement statement=connection.prepareStatement(query);
+        try(Connection connection= ConnessioneDatabase.getConnection();
+            PreparedStatement statement=connection.prepareStatement(query);) {
             statement.setString(1, username);
             statement.setString(2, nome);
             statement.setString(3, cognome);
-            statement.setString(4, password);
+            statement.setString(4, hashPassword);
             statement.setString(5, domicilio);
-            statement.setDate(6, (java.sql.Date) data);
+            statement.setDate(6, new java.sql.Date(data.getTime()));
             statement.setString(7, ruolo.name());
             int righeModificate = statement.executeUpdate();
             return righeModificate > 0;
@@ -34,18 +36,26 @@ public class GestoreUtenti {
     }
 
     public Utente login(String username, String password) {
-        String query= "SELECT * FROM Utenti WHERE username = ? AND password = ?";
+        String query= "SELECT * FROM Utenti WHERE username = ?";
         try(Connection connection= ConnessioneDatabase.getConnection();
             PreparedStatement statement= connection.prepareStatement(query);){
             statement.setString(1,username);
-            statement.setString(2,password);
             ResultSet resultSet= statement.executeQuery();
             if(resultSet.next()){
-                return new Utente(resultSet.getString("username"),resultSet.getString("password"),resultSet.getString("nome"),resultSet.getString("cognome"),resultSet.getString("domicilio"),resultSet.getDate("data"),Ruolo.valueOf(resultSet.getString("ruolo")));
+                String hashSalvato = resultSet.getString("password");
+                if(BCrypt.checkpw(password, hashSalvato)){
+                    return new Utente(resultSet.getString("username"),
+                            null,
+                            resultSet.getString("nome"),
+                            resultSet.getString("cognome"),
+                            resultSet.getString("domicilio"),
+                            resultSet.getDate("data_nascita"),
+                            Ruolo.valueOf(resultSet.getString("ruolo")));
+                }
             }else {return null;}
         } catch (SQLException e) {
             System.err.println(e.getMessage());
-            return null;
         }
+        return null;
     }
 }
