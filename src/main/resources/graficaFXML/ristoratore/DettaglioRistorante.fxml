@@ -39,17 +39,14 @@
          <Region HBox.hgrow="ALWAYS" />
 
          <!-- Titolo del Ristorante -->
-         <Label fx:id="lblTitolo" style="-fx-text-fill: white; -fx-font-weight: bold;" text="Ristorante da Ciro">
-            <font>
-               <Font size="28.0" />
-            </font>
+         <Label fx:id="lblTitolo" style="-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 28px;" text="Ristorante da Ciro">
          </Label>
 
          <!-- Molla di Destra -->
          <Region HBox.hgrow="ALWAYS" />
-         <Button mnemonicParsing="false" style="-fx-background-color: #6B8E6F;" textFill="#6b8e6f">
+         <Button fx:id="btnPreferito" mnemonicParsing="false" onAction="#togglePreferito" style="-fx-background-color: transparent; -fx-cursor: hand;">
             <graphic>
-               <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true" translateX="10.0">
+               <ImageView fx:id="imgCuore" fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true" translateX="10.0">
                   <image>
                      <Image url="@../../immagini/Cuore vuoto.png" />
                   </image>
@@ -77,15 +74,12 @@
                </font>
             </Label>
             <Region HBox.hgrow="ALWAYS" />
-            <Label fx:id="lblStelle" style="-fx-text-fill: white; -fx-font-weight: bold;" text="⭐ 0.0 / 5">
-               <font>
-                  <Font size="18.0" />
-               </font>
+            <Label fx:id="lblStelle" style="-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 18px;" text="⭐ 0.0 / 5">
             </Label>
          </HBox>
 
          <!-- Riga 2: Indirizzo -->
-         <Label fx:id="lblIndirizzo" style="-fx-text-fill: white;" text="📍 Via Roma 1, Milano">
+         <Label fx:id="lblIndirizzo" maxWidth="1.7976931348623157E308" minHeight="-Infinity" style="-fx-text-fill: white;" text="📍 Via Roma 1, Milano" wrapText="true">
             <font>
                <Font size="15.0" />
             </font>
@@ -109,7 +103,7 @@
 
          <!-- Bottone Recensione (in basso a destra) -->
          <HBox alignment="BOTTOM_RIGHT">
-            <Button fx:id="btnLasciaRecensione" onAction="#btnLasciaRecensione" style="-fx-background-color: white; -fx-text-fill: #6B8E6F; -fx-background-radius: 20; -fx-font-weight: bold; -fx-padding: 10 20 10 20;" text="Lascia una Recensione" />
+            <Button fx:id="btnLasciaRecensione" onAction="#lasciaRecesione" style="-fx-background-color: white; -fx-text-fill: #6B8E6F; -fx-background-radius: 20; -fx-font-weight: bold; -fx-padding: 10 20 10 20;" text="Lascia una Recensione" />
          </HBox>
       </VBox>
    </left>
@@ -128,7 +122,7 @@
             </padding>
 
             <!-- Titolo della sezione -->
-            <Label prefHeight="24.0" prefWidth="190.0" text="Recensioni dei Clienti" textFill="#333333">
+            <Label text="Recensioni dei Clienti" textFill="#333333">
                <font>
                   <Font name="System Bold" size="19.0" />
                </font>

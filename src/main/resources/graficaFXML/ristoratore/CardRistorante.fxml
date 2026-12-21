@@ -20,33 +20,28 @@
     <cursor>
         <Cursor fx:constant="HAND" />
     </cursor>
-   <HBox prefHeight="100.0" prefWidth="200.0">
+   <HBox alignment="TOP_LEFT" spacing="10.0">
       <children>
       
-          <Label id="lblNome" fx:id="lblNome" prefHeight="53.0" prefWidth="251.0" style="-fx-text-fill: white; -fx-font-weight: bold;" text="Nome Ristorante" translateY="-10.0" wrapText="true">
-              <font>
-                  <Font size="20.0" />
-              </font>
+          <Label id="lblNome" fx:id="lblNome" maxWidth="1.7976931348623157E308" style="-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 20px;" text="Nome Ristorante" wrapText="true" HBox.hgrow="ALWAYS">
           </Label>
-         <Button alignment="CENTER_RIGHT" mnemonicParsing="false" style="-fx-background-color: #618569;">
-            <graphic>
-               <ImageView fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true">
-                  <image>
-                     <Image url="@../../immagini/Cuore vuoto.png" />
-                  </image>
-               </ImageView>
-            </graphic>
-         </Button>
+          <Button fx:id="btnPreferito" alignment="CENTER_RIGHT" mnemonicParsing="false" onMouseClicked="#togglePreferito" style="-fx-background-color: transparent; -fx-cursor: hand;">
+              <graphic>
+                  <ImageView fx:id="imgCuore" fitHeight="20.0" fitWidth="20.0" pickOnBounds="true" preserveRatio="true">
+                      <image>
+                          <Image url="@../../immagini/Cuore vuoto.png" />
+                      </image>
+                  </ImageView>
+              </graphic>
+          </Button>
+
       </children>
    </HBox>
 
     <Region VBox.vgrow="ALWAYS" />
 
     <HBox alignment="BOTTOM_RIGHT">
-        <Label style="-fx-text-fill: white; -fx-font-weight: bold;" text="Dettagli e recensioni ➔">
-            <font>
-                <Font size="13.0" />
-            </font>
+        <Label style="-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 13px;" text="Dettagli e recensioni ➔">
         </Label>
     </HBox>
 

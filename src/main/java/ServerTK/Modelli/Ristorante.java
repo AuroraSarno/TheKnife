@@ -1,6 +1,8 @@
 package ServerTK.Modelli;
 
-public class Ristorante {
+import java.io.Serializable;
+
+public class Ristorante implements Serializable {
     //campi
     private int id_ristorante;
     /**

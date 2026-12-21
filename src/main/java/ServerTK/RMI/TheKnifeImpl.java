@@ -55,6 +55,9 @@ public class TheKnifeImpl extends UnicastRemoteObject implements TheKnifeInterfa
     public List<String> listaNazione() throws RemoteException {
         return gestoreCitta.listaNazione();
     }
+    public String getNomeCittaDaID(int id) throws RemoteException{
+        return gestoreCitta.getNomeCittaDaID(id);
+    }
 
     //IMPLEMENTAZIONE METODI GESTORE PREFERITI
 

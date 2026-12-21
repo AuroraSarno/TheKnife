@@ -1,7 +1,8 @@
 package controller;
 
-import ClientTK.SessioneUtente;
-import ServerTK.Gestori.GestoreRistorante;
+import ClientTK.ConnessioneRMI;
+import ClientTK.TheKnifeInterface;
+import ClientTK.Sessione;
 import ServerTK.Modelli.Ristorante;
 import ServerTK.Modelli.Utente;
 import javafx.fxml.FXML;
@@ -13,6 +14,9 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.scene.control.TextField;
+import javafx.stage.Window;
+
+import java.rmi.RemoteException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -24,40 +28,50 @@ public class AreaRistoratoreController {
     @FXML
     private TextField ricerca;
 
-    private List<Ristorante> ristorantiProprietario;
+    private List<Ristorante> ristorantiProprietario = new ArrayList<>();
 
 
     @FXML
     public void initialize(){
-        /*
-        Utente utenteLoggato = SessioneUtente.getUtenteLoggato();
-        GestoreRistorante gestoreRistorante = new GestoreRistorante();
 
-        ristorantiProprietario = gestoreRistorante.getRistoranteDi(utenteLoggato.getUsername());
+        caricaRistoranti();
 
-        stampaGrigliaRistoranti(ristorantiProprietario);*/
-        List<Ristorante> listaFinta = new ArrayList<>();
-
-        // Inserisci dati a caso rispettando il tuo costruttore Ristorante
-        Ristorante finto = new Ristorante(1,"Pizzeria Test", "Via Finta 123", 1, 1, 15,
-                true, true,"Italiana", 5.0, "Luca", 5 );
-
-        listaFinta.add(finto);
-
-        // 3. PASSA LA LISTA FINTA AL TUO METODO (che ora non andrà più in crash se hai messo l'fx:id!)
-        stampaGrigliaRistoranti(listaFinta);
-
-        ricerca.textProperty().addListener((observable,testoVecchio, testoNuovo) -> {
-            List<Ristorante> filtrati = new ArrayList<>();
-
-            for(Ristorante r : ristorantiProprietario){
-                if(r.getNome().toLowerCase().contains(testoNuovo.toLowerCase())){
-                    filtrati.add(r);
-                }
-            }
-            stampaGrigliaRistoranti(filtrati);
-        });
+        ricerca.textProperty().addListener((observable,testoVecchio, testoNuovo) -> filtraTesto(testoNuovo));
     }
+
+    public void filtraTesto(String testoRicerca){
+        String filtroTxtNuovo = (testoRicerca == null) ? "" : testoRicerca.trim().toLowerCase();
+        List<Ristorante> filtrati = new ArrayList<>();
+
+        for(Ristorante r : ristorantiProprietario){
+            if(r.getNome().toLowerCase().contains(filtroTxtNuovo)){
+                filtrati.add(r);
+            }
+        }
+        stampaGrigliaRistoranti(filtrati);
+    }
+
+    public void caricaRistoranti(){
+        Utente utente = Sessione.getInstance().getUtenteLoggato();
+        if(utente == null){return;}
+
+        TheKnifeInterface theKnife = ConnessioneRMI.getServer();
+        List<Ristorante> listaRistoranti = new ArrayList<>();
+        try{
+            listaRistoranti = theKnife.getRistoranteDi(utente.getUsername());
+        } catch (RemoteException e) {
+            System.err.println("Errore connessione server RMI" + e.getMessage());
+        }
+
+        if(listaRistoranti != null) {
+            this.ristorantiProprietario = listaRistoranti;
+        }else{
+            this.ristorantiProprietario = new ArrayList<>(); //per lista vuota
+        }
+        filtraTesto(ricerca.getText());
+    }
+
+
 
     // Metodo che prende in input una lista di ristoranti e li disegna
     public void stampaGrigliaRistoranti(List<Ristorante> listaDaStampare) {
@@ -89,19 +103,21 @@ public class AreaRistoratoreController {
     @FXML
     public void tastoLogout(){
 
+        Utente utentePrecedente = Sessione.getInstance().getUtenteLoggato();
         try {
+            //Slog utente
+            Sessione.getInstance().setUtenteLoggato(null);
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/graficaFXML/autenticazione/Benvenuto.fxml"));
             // CARICO la grafica (questo crea la tua VBox, Label, ecc.)
             Parent root = loader.load();
 
-            // Metto la grafica dentro una Scena
-            Scene scena = new Scene(root);
-
-            // Creo la nuova Finestra fisica (Lo Stage)
+            // Recupero Finestra fisica (Lo Stage)
             Stage stageAttuale = (Stage) grigliaRistoranti.getScene().getWindow();
-            stageAttuale.setScene(scena);
+            stageAttuale.getScene().setRoot(root);
+            stageAttuale.setTitle("The Knife");
 
         }catch(Exception e){
+            Sessione.getInstance().setUtenteLoggato(utentePrecedente);
             e.printStackTrace();
         }
 
@@ -112,14 +128,17 @@ public class AreaRistoratoreController {
     public void btnAggRistorante(){
 
         try{
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/graficaFXML/autenticazione/PopupAggiungiRistorante.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/graficaFXML/ristoratore/PopupAggiungiRistorante.fxml"));
             Parent root = loader.load();
 
+            Window finestraMadre = grigliaRistoranti.getScene().getWindow();
             Stage popupAggRist = new Stage();
-            popupAggRist.setScene(new Scene(root));
 
+            popupAggRist.initOwner(finestraMadre);
+            popupAggRist.setScene(new Scene(root));
             popupAggRist.initModality(Modality.APPLICATION_MODAL);
             popupAggRist.showAndWait();
+            caricaRistoranti();
 
         }catch(Exception e){
             e.printStackTrace();

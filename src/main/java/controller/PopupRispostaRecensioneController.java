@@ -1,22 +1,44 @@
 package controller;
 
-import ServerTK.Gestori.GestoreRecensione;
+import ClientTK.ConnessioneRMI;
+import ClientTK.TheKnifeInterface;
 import ServerTK.Modelli.Recensione;
 import javafx.fxml.FXML;
+import javafx.scene.control.Label;
 import javafx.stage.Stage;
-import javafx.scene.control.Button;
 import javafx.scene.control.TextArea;
+
+import java.rmi.RemoteException;
 
 public class PopupRispostaRecensioneController {
 
     @FXML
     private TextArea testoRispostaRecensione;
+    @FXML
+    private Label lblErrore;
+
+    private boolean rispostaSalvata = false;
     private Recensione recensioneDaModificare;
+
+    public boolean isRispostaSalvata(){
+        return this.rispostaSalvata;
+    }
+
+    public void mostraErrore(String err){
+        lblErrore.setText(err);
+        lblErrore.setVisible(true);
+        lblErrore.setManaged(true);
+    }
 
     public void impostaRecensione(Recensione r){
         recensioneDaModificare = r;
+        lblErrore.setVisible(false);
+        lblErrore.setManaged(false);
+        rispostaSalvata = false;
         if(r.getRispostaRecensione() != null){
             testoRispostaRecensione.setText(r.getRispostaRecensione());
+        }else{
+            testoRispostaRecensione.setText("");
         }
     }
 
@@ -28,11 +50,28 @@ public class PopupRispostaRecensioneController {
 
     @FXML
     public void inviaRisposta(){
-        String nuovoTesto = testoRispostaRecensione.getText();
+        if(recensioneDaModificare == null){
+            mostraErrore("Recensione non trovata");
+            return;
+        }
+        String nuovoTesto = (testoRispostaRecensione.getText() == null) ? "" : testoRispostaRecensione.getText().trim();
+        if(nuovoTesto.isEmpty()){
+            mostraErrore("Campo non può essere vuoto");
+            return;
+        }
 
-        GestoreRecensione gestoreRecensione = new GestoreRecensione();
-        gestoreRecensione.rispondiRecensione(recensioneDaModificare, nuovoTesto);
-        Stage finestraDaChiudere = (Stage) testoRispostaRecensione.getScene().getWindow();
-        finestraDaChiudere.close();
+        TheKnifeInterface theKnife = ConnessioneRMI.getServer();
+
+        try {
+            theKnife.rispondiRecensione(recensioneDaModificare, nuovoTesto);
+            rispostaSalvata = true;
+            Stage finestraDaChiudere = (Stage) testoRispostaRecensione.getScene().getWindow();
+            finestraDaChiudere.close();
+        } catch (RemoteException e) {
+            mostraErrore("Errore connessione server RMI");
+        }catch(IllegalArgumentException e){
+            mostraErrore("Dati non validi: " + e.getMessage());
+        }
+
     }
 }

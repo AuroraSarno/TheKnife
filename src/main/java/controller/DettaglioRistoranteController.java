@@ -1,19 +1,25 @@
 package controller;
 
-import ClientTK.SessioneUtente;
-import ServerTK.Gestori.GestoreCitta;
-import ServerTK.Gestori.GestoreRecensione;
+import ClientTK.ConnessioneRMI;
+import ClientTK.TheKnifeInterface;
+import ClientTK.Sessione;
 import ServerTK.Modelli.Recensione;
 import ServerTK.Modelli.Ristorante;
 import ServerTK.Modelli.Utente;
+import eccezioni.ListaVuotaException;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import java.io.IOException;
+import java.io.InputStream;
+import java.rmi.RemoteException;
+import java.util.ArrayList;
 import java.util.List;
 
 public class DettaglioRistoranteController {
@@ -32,35 +38,98 @@ public class DettaglioRistoranteController {
     private Button btnLasciaRecensione;
     @FXML
     private VBox contenitoreRecensioni;
+    @FXML
+    private Button btnPreferito;
+    @FXML
+    private ImageView imgCuore;
+
     private Ristorante ristoranteCorrente;
+    private boolean isPreferito;
 
 
     public void impostaDati(Ristorante ristorante) {
-        GestoreRecensione gestoreRecensione = new GestoreRecensione();
-        GestoreCitta gestoreCitta = new GestoreCitta();
+        TheKnifeInterface theKnife = ConnessioneRMI.getServer();
         //Aggiorno i testi semplici della colonna fissa
         lblTitolo.setText(ristorante.getNome());
-        lblIndirizzo.setText("📍 " + gestoreCitta.getNomeCittaDaID(ristorante.getId_citta()) + " - " + ristorante.getIndirizzo());
+        try {
+            lblIndirizzo.setText("📍 " + theKnife.getNomeCittaDaID(ristorante.getId_citta()) + " - " + ristorante.getIndirizzo());
+        } catch (RemoteException e) {
+            System.err.println("Errore connessione server RMI "+ e.getMessage());
+            lblIndirizzo.setText("📍 " + "Città non trovata" + " - " + ristorante.getIndirizzo());
+        }
         lblCategoriaPrezzo.setText(ristorante.getTipoCucina() + " • ~" + ristorante.getPrezzoMedio() + "€");
-        lblStelle.setText("⭐ " + ristorante.getStelle());
+        if(ristorante.getStelle() != null){
+            lblStelle.setText("⭐ " + ristorante.getStelle());
+        }else{
+            lblStelle.setText("⭐ Nessun voto");
+        }
         ristoranteCorrente = ristorante;
         //Converto i true/false in parole per i servizi
         String testoDelivery = ristorante.getDelivery() ? "Sì" : "No";
         String testoPrenotazione = ristorante.getPrenotazione() ? "Sì" : "No";
         lblServizi.setText("🛵 Consegna: " + testoDelivery + "  |  📅 Prenotazione: " + testoPrenotazione);
 
-        if(SessioneUtente.getUtenteLoggato().getRuolo() == Utente.Ruolo.RISTORATORE) {
+        Utente utente = Sessione.getInstance().getUtenteLoggato();
+
+        if(utente == null || utente.getRuolo() == Utente.Ruolo.RISTORATORE) {
             btnLasciaRecensione.setVisible(false);
             btnLasciaRecensione.setManaged(false);
+            btnPreferito.setVisible(false);
+            btnPreferito.setDisable(true);
+        }else {
+            btnLasciaRecensione.setVisible(true);
+            btnLasciaRecensione.setManaged(true);
+            btnPreferito.setVisible(true);
+            btnPreferito.setDisable(false);
+
+            this.isPreferito = checkPreferito(utente, ristoranteCorrente);
+            aggiornaIconaCuore();
         }
 
-        stampaGrigliaRecensioni(gestoreRecensione.visualizzaRecensioniPerRistoratore(ristorante));
+        ricaricaRecensione();
 
+    }
+
+    private void ricaricaRecensione(){
+        TheKnifeInterface theKnife = ConnessioneRMI.getServer();
+        List<Recensione> listRec = new ArrayList<>();
+        try {
+            listRec = theKnife.visualizzaRecensioniPerRistoratore(ristoranteCorrente);
+        } catch (RemoteException e) {
+            System.err.println("Errore connessione server RMI"+ e.getMessage());
+        }
+        stampaGrigliaRecensioni(listRec);
+    }
+
+    private boolean checkPreferito(Utente u, Ristorante r){
+
+        TheKnifeInterface theKnife = ConnessioneRMI.getServer();
+        try{
+
+            List<Ristorante> visualPreferiti = theKnife.visualizzaPreferiti(u);
+            for(Ristorante rist : visualPreferiti) {
+                if (rist.getId_ristorante() == r.getId_ristorante()) {
+                    return true;
+                }
+            }
+
+        } catch (ListaVuotaException e) {
+            System.out.println("Lista preferiti vuota per utente" + u.getUsername() + e.getMessage());
+        } catch (RemoteException e) {
+            System.err.println("Errore connessione server RMI"+ e.getMessage());
+        }
+        return false;
     }
 
     public void stampaGrigliaRecensioni(List<Recensione> recensioni){
 
         contenitoreRecensioni.getChildren().clear();
+        if(recensioni == null || recensioni.isEmpty()){
+            Label avviso = new Label("Nessuna recensione disponibile");
+            avviso.setStyle("-fx-text-fill: #666666; -fx-font-style: italic");
+            contenitoreRecensioni.getChildren().add(avviso);
+            return;
+        }
 
         for(Recensione r : recensioni){
             try {
@@ -69,7 +138,7 @@ public class DettaglioRistoranteController {
                 Parent cardGrafica =  loader.load();
 
                 CardRecensioneController cardRecensioneController = loader.getController();
-                cardRecensioneController.impostaDatiRecensione(r);
+                cardRecensioneController.impostaDatiRecensione(r, () -> ricaricaRecensione());
 
                 contenitoreRecensioni.getChildren().add(cardGrafica);
 
@@ -83,13 +152,22 @@ public class DettaglioRistoranteController {
     @FXML
     public void tornaIndietro(){
          try{
-             FXMLLoader loader = new FXMLLoader(getClass().getResource("/graficaFXML/ristoratore/AreaRistoratore.fxml"));
+             String percorso;
+             String titolo;
+             Utente u = Sessione.getInstance().getUtenteLoggato();
+             if(u != null && u.getRuolo() == Utente.Ruolo.RISTORATORE){
+                 percorso = "/graficaFXML/ristoratore/AreaRistoratore.fxml";
+                 titolo = "Area Ristoratore";
+             }else{
+                 percorso = "/graficaFXML/ricerca/Utenti.fxml";
+                 titolo = "Area Utente";
+             }
+             FXMLLoader loader = new FXMLLoader(getClass().getResource(percorso));
              Parent root = loader.load();
 
-             Scene scena = new Scene(root);
-
              Stage stageAttuale = (Stage) contenitoreRecensioni.getScene().getWindow();
-             stageAttuale.setScene(scena);
+             stageAttuale.getScene().setRoot(root);
+             stageAttuale.setTitle(titolo);
 
 
          }catch(Exception e){
@@ -98,6 +176,55 @@ public class DettaglioRistoranteController {
     }
 
     @FXML
-    public void btnLasciaRecensione(){}
+   // public void lasciaRecesione(){}
 
+    @FXML
+    private void togglePreferito(){
+        Utente utente = Sessione.getInstance().getUtenteLoggato();
+        if(utente == null || utente.getRuolo() == Utente.Ruolo.RISTORATORE){
+            return;
+        }
+
+        TheKnifeInterface theKnife = ConnessioneRMI.getServer();
+        boolean operazioneRiuscita = false;
+
+        if(isPreferito) {
+            try {
+                theKnife.cancellaPreferiti(utente, ristoranteCorrente);
+                operazioneRiuscita = true;
+            } catch (ListaVuotaException e) {
+                System.err.println("Lista preferiti vuota per utente" + utente.getUsername() + e.getMessage());
+            } catch (RemoteException e) {
+                System.err.println("Errore connessione server RMI" + e.getMessage());
+            }
+        } else{
+                try {
+                    theKnife.aggiungiPreferiti(utente, ristoranteCorrente);
+                    operazioneRiuscita = true;
+                } catch (IllegalArgumentException e) {
+                    System.err.println("Ristorante già nei preferiti dell'utente" + utente.getUsername() + e.getMessage());
+                } catch (RemoteException e) {
+                    System.err.println("Errore connessione server RMI" + e.getMessage());
+                }
+            }
+
+        if(operazioneRiuscita){
+            isPreferito = !isPreferito;
+            aggiornaIconaCuore();
+        }
+    }
+
+    private void aggiornaIconaCuore(){
+        String percorso = isPreferito ? "/immagini/Cuore Pieno.png" : "/immagini/Cuore vuoto.png";
+
+        try(InputStream stream = getClass().getResourceAsStream(percorso)){
+            if(stream != null){
+                imgCuore.setImage(new Image(stream));
+            }else {
+                System.err.println("Immagine cuore non trovata" + percorso);
+            }
+        }catch (IOException e){
+            e.printStackTrace();
+        }
+    }
 }

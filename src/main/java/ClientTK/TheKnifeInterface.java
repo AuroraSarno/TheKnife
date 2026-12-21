@@ -28,6 +28,7 @@ public interface TheKnifeInterface extends Remote {
     public Utente login(String username, String password) throws RemoteException;
     public List<Citta> listaCittaPerNazione(String nazione) throws RemoteException;
     public List<String> listaNazione() throws RemoteException;
+    public String getNomeCittaDaID(int id) throws RemoteException;
 
     //METODI GESTORE PREFERITI
     public void aggiungiPreferiti(Utente utente, Ristorante ristorante) throws RemoteException, NullPointerException, IllegalArgumentException;

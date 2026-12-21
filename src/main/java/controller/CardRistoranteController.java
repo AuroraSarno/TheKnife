@@ -1,32 +1,137 @@
 package controller;
 
+import ClientTK.ConnessioneRMI;
+import ClientTK.TheKnifeInterface;
+import ClientTK.Sessione;
 import ServerTK.Modelli.Ristorante;
+import ServerTK.Modelli.Utente;
+import eccezioni.ListaVuotaException;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
-import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.stage.Modality;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.stage.Stage;
-
+import javafx.scene.input.MouseEvent;
 import java.io.IOException;
+import java.io.InputStream;
+import java.rmi.RemoteException;
+import java.util.List;
 
 
 public class CardRistoranteController {
 
     @FXML
     private Label lblNome;
+    @FXML
+    private Button btnPreferito;
+    @FXML
+    private ImageView imgCuore;
 
-    private Ristorante mioRistorante;
+    private Ristorante ristoranteCorrente;
+    private boolean isPreferito;
 
 
     public void impostaDatiRistorante(Ristorante r){
-        this.mioRistorante = r;
+        this.ristoranteCorrente = r;
         lblNome.setText(r.getNome());
+
+        Utente utente = Sessione.getInstance().getUtenteLoggato();
+
+        if(utente == null || utente.getRuolo() == Utente.Ruolo.RISTORATORE){
+            btnPreferito.setVisible(false);
+            btnPreferito.setManaged(false);
+            btnPreferito.setDisable(true);
+            return;
+        }
+
+        btnPreferito.setVisible(true);
+        btnPreferito.setManaged(true);
+        btnPreferito.setDisable(false);
+
+        this.isPreferito = checkPreferito(utente, r);
+        aggiornaIconaCuore();
     }
 
+    private boolean checkPreferito(Utente u, Ristorante r){
+
+        TheKnifeInterface theKnife = ConnessioneRMI.getServer();
+        try{
+
+            List<Ristorante> visualPreferiti = theKnife.visualizzaPreferiti(u);
+            for(Ristorante rist : visualPreferiti) {
+                if (rist.getId_ristorante() == r.getId_ristorante()) {
+                    return true;
+                }
+            }
+
+        } catch (ListaVuotaException e) {
+            System.out.println("Lista preferiti vuota per utente" + u.getUsername() + e.getMessage());
+        } catch (RemoteException e) {
+            System.err.println("Errore connessione server RMI"+ e.getMessage());
+        }
+        return false;
+    }
+
+
+    private void aggiornaIconaCuore(){
+        String percorso = isPreferito ? "/immagini/Cuore Pieno.png" : "/immagini/Cuore vuoto.png";
+        try(InputStream stream = getClass().getResourceAsStream(percorso)){
+            if(stream != null){
+                imgCuore.setImage(new Image(stream));
+            }else {
+                System.err.println("Immagine cuore non trovata" + percorso);
+            }
+        }catch(IOException e){
+            e.printStackTrace();
+        }
+    }
+
+    @FXML
+    private void togglePreferito(MouseEvent evento){
+        evento.consume();
+
+        Utente utente = Sessione.getInstance().getUtenteLoggato();
+        if(utente == null || utente.getRuolo() == Utente.Ruolo.RISTORATORE){
+            return;
+        }
+
+        TheKnifeInterface theKnife = ConnessioneRMI.getServer();
+        boolean operazioneRiuscita = false;
+
+        if(isPreferito) {
+            try {
+                theKnife.cancellaPreferiti(utente, ristoranteCorrente);
+                operazioneRiuscita = true;
+            } catch (ListaVuotaException e) {
+                System.err.println("Lista preferiti vuota per utente" + utente.getUsername() + e.getMessage());
+            } catch (RemoteException e) {
+                System.err.println("Errore connessione server RMI" + e.getMessage());
+            }
+        } else{
+                try {
+                    theKnife.aggiungiPreferiti(utente, ristoranteCorrente);
+                    operazioneRiuscita = true;
+                } catch (IllegalArgumentException e) {
+                    System.err.println("Ristorante già nei preferiti dell'utente" + utente.getUsername() + e.getMessage());
+                } catch (RemoteException e) {
+                    System.err.println("Errore connessione server RMI" + e.getMessage());
+                }
+            }
+
+
+        if(operazioneRiuscita){
+            isPreferito = !isPreferito;
+            aggiornaIconaCuore();
+        }
+    }
+
+
+
     public void apriDettaglioRistorante() throws IOException {
-        System.out.println("Ho cliccato ristorante" + this.mioRistorante.getNome());
+        System.out.println("Ho cliccato ristorante" + this.ristoranteCorrente.getNome());
 
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/graficaFXML/ristoratore/DettaglioRistorante.fxml"));
         // CARICO la grafica (questo crea la tua VBox, Label, ecc.)
@@ -35,22 +140,13 @@ public class CardRistoranteController {
         // Chiedo al loader di darmi il controller appena creato
         DettaglioRistoranteController controllerPopup = loader.getController();
 
-        // Uso il controller per passare il mio oggetto ristorante!
-        // (Assumendo che nel tuo DettaglioRistoranteController tu abbia creato questo metodo)
-        controllerPopup.impostaDati(this.mioRistorante);
+        // Uso il controller per passare il mio oggetto ristorante
+        controllerPopup.impostaDati(this.ristoranteCorrente);
 
-        // Metto la grafica dentro una Scena
-        Scene scena = new Scene(root);
+        Stage stageAttuale = (Stage) lblNome.getScene().getWindow();
+        stageAttuale.getScene().setRoot(root);
 
-       // Creo la nuova Finestra fisica (Lo Stage)
-        Stage popupStage = new Stage();
-        popupStage.setScene(scena);
-        popupStage.setTitle("Dettagli Ristorante"); // Il titolo in alto nella barra della finestra
+        stageAttuale.setTitle("Dettagli Ristorante"); // Il titolo in alto nella barra della finestra
 
-        // Dico alla finestra di bloccare tutto il resto dell'applicazione
-        popupStage.initModality(Modality.APPLICATION_MODAL);
-
-        // Mostro il popup e metto in pausa il codice qui finché l'utente non lo chiude!
-        popupStage.showAndWait();
     }
 }
