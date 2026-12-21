@@ -7,7 +7,16 @@ CREATE TABLE Utenti
     domicilio    varchar(30) NOT NULL,
     data_nascita date,
     ruolo        varchar(11) CHECK (ruolo IN ('CLIENTE', 'RISTORATORE'))
-)
+);
+
+CREATE TABLE Citta(
+    id_citta serial PRIMARY KEY,
+    nome varchar(100) NOT NULL,
+    nazione varchar(100) NOT NULL,
+    latitudine double precision NOT NULL,
+    longitudine double precision NOT NULL,
+    UNIQUE (nome, nazione, latitudine, longitudine)
+);
 
 CREATE TABLE Ristoranti
 (
@@ -23,7 +32,7 @@ CREATE TABLE Ristoranti
     stelle double precision,
     usernameRistoratore varchar(50) REFERENCES Utenti(username) ON DELETE CASCADE,
     id_citta integer REFERENCES Citta(id_citta)
-)
+);
 
 CREATE TABLE Recensioni
 (
@@ -35,7 +44,7 @@ CREATE TABLE Recensioni
     username      VARCHAR(50)     NOT NULL,
     FOREIGN KEY (id_ristorante) REFERENCES Ristoranti (id_ristorante) ON DELETE CASCADE,
     FOREIGN KEY (username) REFERENCES Utenti (username) ON DELETE CASCADE
-)
+);
 
 CREATE TABLE Preferiti
 (
@@ -44,12 +53,4 @@ CREATE TABLE Preferiti
     PRIMARY KEY (id_ristorante, username),
     FOREIGN KEY (id_ristorante) REFERENCES Ristoranti(id_ristorante) ON DELETE CASCADE,
     FOREIGN KEY (username) REFERENCES Utenti(username) ON DELETE CASCADE
-)
-
-CREATE TABLE Citta(
-    id_citta serial PRIMARY KEY,
-    nome varchar(100) NOT NULL,
-    nazione varchar(100) NOT NULL,
-    latitudine double precision NOT NULL,
-    longitudine double precision NOT NULL
-)
+);
