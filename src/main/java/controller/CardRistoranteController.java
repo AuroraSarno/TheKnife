@@ -144,9 +144,17 @@ public class CardRistoranteController {
         controllerPopup.impostaDati(this.ristoranteCorrente);
 
         Stage stageAttuale = (Stage) lblNome.getScene().getWindow();
-        stageAttuale.getScene().setRoot(root);
-
-        stageAttuale.setTitle("Dettagli Ristorante"); // Il titolo in alto nella barra della finestra
+        if (stageAttuale.getOwner() != null) {
+            // Se la card è nel popup dei Preferiti apre nella finestra principale e chiude il popup
+            Stage mainStage = (Stage) stageAttuale.getOwner();
+            mainStage.getScene().setRoot(root);
+            mainStage.setTitle("Dettagli Ristorante");
+            stageAttuale.close();
+        } else {
+            // Se la card è già nella finestra principale
+            stageAttuale.getScene().setRoot(root);
+            stageAttuale.setTitle("Dettagli Ristorante");  // Il titolo in alto nella barra della finestra
+        }
 
     }
 }
