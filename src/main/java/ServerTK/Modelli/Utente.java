@@ -24,7 +24,7 @@ public class Utente {
         this.ruolo = ruolo;
     }
 
-    public Utente getUsername() {
+    public String getUsername() {
         return username;
     }
     public void setUsername(String username) {
