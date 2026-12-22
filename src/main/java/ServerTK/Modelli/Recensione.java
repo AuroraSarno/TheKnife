@@ -73,7 +73,7 @@ public class Recensione {
 
     //METODI GETTER E SETTER
 
-    public int getId_recensione () { return id_recensione;}
+    public Recensione getId_recensione () { return id_recensione;}
 
     public void setId_recensione (int id_recensione) { this.id_recensione=id_recensione; }
     /**

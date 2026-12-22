@@ -3,16 +3,24 @@ package controller;
 import ClientTK.ConnessioneRMI;
 import ClientTK.Sessione;
 import ClientTK.TheKnifeInterface;
+import ServerTK.Modelli.Preferito;
 import ServerTK.Modelli.Recensione;
 import ServerTK.Modelli.Utente;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
+import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.layout.VBox;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
+import javafx.scene.Parent;
+import javafx.scene.control.ButtonType;
+
 
 import java.rmi.RemoteException;
 import java.util.ArrayList;
@@ -34,34 +42,19 @@ public class RecensioniController {
             protected void updateItem(Recensione recensione, boolean empty) {
                 super.updateItem(recensione, empty);
                 if (empty || recensione == null) {
-                    setText(null);
                     setGraphic(null);
                 } else {
-                    VBox box = new VBox(3);
-                    box.setPadding(new Insets(5));
+                    try {
+                        FXMLLoader loader = new FXMLLoader(getClass().getResource("/graficaFXML/Recensioni.fxml"));
+                        VBox card = loader.load();
+                        CardRecensioneController controller = loader.getController();
+                        controller.impostaDatiRecensione(recensione);
+                        setGraphic(card);
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                        setGraphic(new Label("Errore nel caricamento della card"));
 
-                    Label ristoranteLabel = new Label("Ristorante ID: " + recensione.getIdRistorante());
-                    ristoranteLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 14px;");
-
-                    Label stelleLabel = new Label("Stelle: " + recensione.getStelle());
-
-                    // Il testo va a capo e non supera la larghezza della lista (il pop-up è stretto)
-                    Label testoLabel = new Label(recensione.getTesto());
-                    testoLabel.setWrapText(true);
-                    testoLabel.maxWidthProperty().bind(listViewRecensioni.widthProperty().subtract(45));
-
-                    // Aggiunge la risposta se presente
-                    if (recensione.getRispostaRecensione() != null && !recensione.getRispostaRecensione().isEmpty()) {
-                        Label rispostaLabel = new Label("Risposta: " + recensione.getRispostaRecensione());
-                        rispostaLabel.setStyle("-fx-font-style: italic; -fx-text-fill: #666666;");
-                        rispostaLabel.setWrapText(true);
-                        rispostaLabel.maxWidthProperty().bind(listViewRecensioni.widthProperty().subtract(45));
-                        box.getChildren().addAll(ristoranteLabel, stelleLabel, testoLabel, rispostaLabel);
-                    } else {
-                        box.getChildren().addAll(ristoranteLabel, stelleLabel, testoLabel);
                     }
-
-                    setGraphic(box);
                 }
             }
         });
@@ -120,6 +113,64 @@ public class RecensioniController {
         }
     }
 
+
+    @FXML
+    public void modificaRecensione() {
+        try {
+            Utente utenteLoggato = Sessione.getInstance().getUtenteLoggato();
+
+            Recensione recensione = listViewRecensioni.getSelectionModel().getSelectedItem();
+            if (utenteLoggato == null || !utenteLoggato.getUsername().equals(recensione.getUsername())) {
+                System.err.println("Non hai i permessi per modificare questa recensione");
+                return;
+            }
+
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/graficaFXML/PopupModificaRecensione.fxml"));
+            Parent root = loader.load();
+            PopupModificaRecensioneController controllerPopUpModifica = loader.getController();
+            controllerPopUpModifica.impostaRecensione(recensione);
+
+            Stage popUpModifica = new Stage();
+            popUpModifica.setScene(new Scene(root));
+
+            popUpModifica.initModality(Modality.APPLICATION_MODAL);
+            popUpModifica.showAndWait();
+
+            if (controllerPopUpModifica.isModificata()) {
+                setRecensioni();
+            }
+        } catch (Exception e) {
+            System.err.println("Errore nell'apertura della finestra di modifica: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    @FXML
+    public void eliminaRecensione() {
+        try {
+            Utente utenteLoggato = Sessione.getInstance().getUtenteLoggato();
+
+            Recensione recensione = listViewRecensioni.getSelectionModel().getSelectedItem();
+            if (utenteLoggato == null || !utenteLoggato.getUsername().equals(recensione.getUsername())) {
+                System.err.println("Non hai i permessi per eliminare questa recensione");
+                return;
+            }
+
+            Alert confirmDialog = new Alert(Alert.AlertType.CONFIRMATION);
+            confirmDialog.setTitle("Elimina Recensione");
+            confirmDialog.setHeaderText("Sei sicuro?");
+            confirmDialog.setContentText("Vuoi eliminare questa recensione? L'azione non può essere annullata.");
+
+            if (confirmDialog.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
+                TheKnifeInterface theKnife = ConnessioneRMI.getServer();
+                theKnife.eliminaRecensione(recensione.getId_recensione(), utenteLoggato.getUsername());
+                System.out.println("Recensione eliminata con successo");
+            }
+        } catch (Exception e) {
+            System.err.println("Errore nell'eliminazione della recensione: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
 
     @FXML
     private void chiudi() {
