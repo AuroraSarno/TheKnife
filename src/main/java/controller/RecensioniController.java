@@ -3,13 +3,11 @@ package controller;
 import ClientTK.ConnessioneRMI;
 import ClientTK.Sessione;
 import ClientTK.TheKnifeInterface;
-import ServerTK.Modelli.Preferito;
 import ServerTK.Modelli.Recensione;
 import ServerTK.Modelli.Utente;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
@@ -48,7 +46,7 @@ public class RecensioniController {
                         FXMLLoader loader = new FXMLLoader(getClass().getResource("/graficaFXML/Recensioni.fxml"));
                         VBox card = loader.load();
                         CardRecensioneController controller = loader.getController();
-                        controller.impostaDatiRecensione(recensione);
+                        controller.impostaDatiRecensione(recensione, null);
                         setGraphic(card);
                     } catch (Exception e) {
                         e.printStackTrace();
@@ -163,7 +161,7 @@ public class RecensioniController {
 
             if (confirmDialog.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
                 TheKnifeInterface theKnife = ConnessioneRMI.getServer();
-                theKnife.eliminaRecensione(recensione.getId_recensione(), utenteLoggato.getUsername());
+                theKnife.eliminaRecensione(recensione, utenteLoggato);
                 System.out.println("Recensione eliminata con successo");
             }
         } catch (Exception e) {

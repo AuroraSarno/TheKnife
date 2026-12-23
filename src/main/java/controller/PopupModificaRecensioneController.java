@@ -62,10 +62,10 @@ public class PopupModificaRecensioneController {
             // Invia le modifiche al server
             TheKnifeInterface theKnife = ConnessioneRMI.getServer();
             theKnife.modificaRecensione(
-                    recensioneDaModificare.getId_recensione(),
+                    recensioneDaModificare,
                     nuovoTesto,
                     nuoveStelle,
-                    utenteLoggato.getUsername()
+                    utenteLoggato
             );
             System.out.println("Recensione modificata con successo");
             modificata = true;
