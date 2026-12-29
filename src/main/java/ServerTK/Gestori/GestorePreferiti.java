@@ -1,6 +1,5 @@
 package ServerTK.Gestori;
 
-import ServerTK.Modelli.Preferito;
 import ServerTK.Modelli.Ristorante;
 import ServerTK.Modelli.Utente;
 import eccezioni.ListaVuotaException;
@@ -34,10 +33,10 @@ public class GestorePreferiti {
             stmt.executeUpdate();
 
         } catch (SQLException e) {
-            if (e.getSQLState().startsWith("23")) {
-                throw new IllegalArgumentException("questo ristorante fa già parte dei tuoi preferiti!");
+            if (e.getSQLState().equals("23505")) {
+                throw new IllegalArgumentException("Questo ristorante fa già parte dei tuoi preferiti!");
             }
-            e.printStackTrace();
+            throw new RuntimeException("Errore DB nell'aggiunta ai preferiti: "+e.getMessage());
         }
     }
 
@@ -60,7 +59,7 @@ public class GestorePreferiti {
             }
 
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException("Errore nel DB nell'eliminazione del preferito: "+e.getMessage());
         }
 
 
@@ -73,7 +72,7 @@ public class GestorePreferiti {
 
         List<Ristorante> listapreferiti = new ArrayList<>();
 
-        String queryGetLista = "SELECT * FROM Ristoranti "+
+        String queryGetLista = "SELECT Ristoranti.* FROM Ristoranti "+
                 "JOIN Preferiti ON Preferiti.id_ristorante = Ristoranti.id_ristorante "
                 + "WHERE Preferiti.username = ?";
         try (Connection conn = ConnessioneDatabase.getConnection();
@@ -113,7 +112,7 @@ public class GestorePreferiti {
                 }
             } // non serve il catch perché il try è annidato nell'altro try, il quale già catcha SQLexception
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new RuntimeException("Errore nel DB nel recupero dei preferiti: "+e.getMessage());
         }
         if(listapreferiti.isEmpty()){
             throw new ListaVuotaException("Non hai nessun ristorante preferito!");

@@ -22,7 +22,7 @@ public class GestoreCitta {
             preparedStatement.setString(1, nazione);
             ResultSet resultSet = preparedStatement.executeQuery();
             while (resultSet.next()) {
-                Citta c = new Citta(resultSet.getInt("citta_id"), resultSet.getString("nome"), resultSet.getString("nazione"), resultSet.getDouble("latitudine"), resultSet.getDouble("longitudine"));
+                Citta c = new Citta(resultSet.getInt("id_citta"), resultSet.getString("nome"), resultSet.getString("nazione"), resultSet.getDouble("latitudine"), resultSet.getDouble("longitudine"));
                 citta.add(c);
             }
             return citta;
@@ -36,16 +36,15 @@ public class GestoreCitta {
         List<String> nazioni = new ArrayList<>();
         String query = "SELECT DISTINCT nazione FROM citta ORDER BY nazione";
         try (Connection connection = ConnessioneDatabase.getConnection();
-             PreparedStatement preparedStatement = connection.prepareStatement(query);) {
-            ResultSet resultSet = preparedStatement.executeQuery();
+             PreparedStatement preparedStatement = connection.prepareStatement(query);
+             ResultSet resultSet = preparedStatement.executeQuery();) {
             while (resultSet.next()) {
                 nazioni.add(resultSet.getString("nazione"));
             }
-            return nazioni;
         } catch (SQLException e) {
             System.err.println(e.getMessage());
-            return null;
         }
+        return nazioni;
     }
 
     /**
@@ -90,7 +89,7 @@ public class GestoreCitta {
             }
 
         }catch(SQLException e){
-            System.out.println("Errore cerca nome città con ID:" + id + e.getMessage());
+            System.out.println("Errore cerca nome città con ID: " + id + e.getMessage());
         }
         return nomeCitta;
     }

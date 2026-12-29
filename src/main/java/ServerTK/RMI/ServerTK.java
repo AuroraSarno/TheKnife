@@ -50,7 +50,7 @@ public class ServerTK {
             registry.rebind("TheKnife", theKnifeInterface);
             System.out.println("Server TheKnife avviato sulla porta 8888");
         }catch (RemoteException e) {
-            System.err.println("Errore all'avvio del server" + e);
+            System.err.println("Errore all'avvio del server " + e);
         }
     }
 }

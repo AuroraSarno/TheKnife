@@ -1,5 +1,7 @@
 package ServerTK.Modelli;
 
+import java.io.Serializable;
+
 /**
  * Rappresenta la relazione tra l'utente e il ristorante salvato nei preferiti.
  * <p>
@@ -7,7 +9,8 @@ package ServerTK.Modelli;
  * </p>
  * @author Matteo Mongelli 760960 Varese
  */
-public class Preferito {
+public class Preferito implements Serializable {
+    private static final long serialVersionUID = 1L;
     /**
      * Lo username del cliente che ha salvato il ristorante tra i preferiti.
      */

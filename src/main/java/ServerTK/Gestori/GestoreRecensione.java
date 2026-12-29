@@ -3,11 +3,10 @@ package ServerTK.Gestori;
 import ServerTK.Modelli.Recensione;
 import ServerTK.Modelli.Ristorante;
 import ServerTK.Modelli.Utente;
-
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Scanner;
+
 public class GestoreRecensione {
     public GestoreRecensione() {
     }
@@ -17,13 +16,13 @@ public class GestoreRecensione {
         int id_ristorante = rs.getInt("id_ristorante");
         String testo = rs.getString("testo");
         int stelle = rs.getInt("stelle");
-        String rispostaRecensione = rs.getString("risposta_recensione");
+        String rispostaRecensione = rs.getString("risposta");
         String username = rs.getString("username");
 
-        Recensione rec = new Recensione (id_recensione, id_ristorante, testo, stelle, rispostaRecensione, username);
-        rec.setId_recensione(id_recensione);
+        Recensione rec = new Recensione(id_recensione, id_ristorante, testo, stelle, rispostaRecensione, username);
         return rec;
     }
+
     public List<Recensione> getRecensioni() {
         List<Recensione> recensioni = new ArrayList<>();
         String query = "SELECT * FROM Recensioni";
@@ -42,6 +41,9 @@ public class GestoreRecensione {
     }
 
     public void modificaRecensione(Recensione rec, String testoMod, int stelleMod, Utente utente) throws IllegalArgumentException {
+        //aggiunta controlli su rec, utente=null, username utente=null
+        //aggiunta controlli su testoMod diverso da null e lunghezza >250
+        //aggiunta controlli su stelleMod tra 0 e 5
         if (!utente.getUsername().equals(rec.getUsername())) {
             throw new IllegalArgumentException("Utente non autorizzato a modificare questa recensione");
         }
@@ -49,7 +51,9 @@ public class GestoreRecensione {
         boolean haTesto = (testoMod != null && !testoMod.trim().isEmpty());
         boolean haStelle = (stelleMod >= 1 && stelleMod <= 5);
 
-        if (!haTesto && !haStelle){ return;} // Nulla da modificare
+        if (!haTesto && !haStelle) {
+            return;
+        } // Nulla da modificare
 
         StringBuilder queryBuilder = new StringBuilder("UPDATE Recensioni SET ");
         if (haTesto) queryBuilder.append("testo = ?");
@@ -72,9 +76,9 @@ public class GestoreRecensione {
                 throw new IllegalArgumentException("Recensione non trovata");
             }
 
-            // Aggiorno l'oggetto locale
-            if (haTesto) rec.setTesto(testoMod);
-            if (haStelle) rec.setStelle(stelleMod);
+            if(haStelle){
+                //aggiornaMediaStelle(conn, rec.getIdRistorante());
+            }
 
         } catch (SQLException e) {
             System.out.println("Errore nella modifica della recensione: " + e.getMessage());
@@ -82,6 +86,7 @@ public class GestoreRecensione {
     }
 
     public void rispondiRecensione(Recensione rec, String risposta) throws IllegalArgumentException {
+        //aggiunta controlli su rec, risposta = null, risposta empty, risposta lunga > 250
         String query = "UPDATE Recensioni SET risposta = ? WHERE id_recensione = ?";
 
         try (Connection conn = ConnessioneDatabase.getConnection();
@@ -95,49 +100,33 @@ public class GestoreRecensione {
                 throw new IllegalArgumentException("Recensione non trovata nel database.");
             }
 
-            // Aggiorno l'oggetto in locale
-            rec.setRispostaRecensione(risposta);
-
         } catch (SQLException e) {
             System.out.println("Errore durante il salvataggio della risposta: " + e.getMessage());
         }
     }
 
     public void inserisciRecensione(Ristorante ris, int id_recensione, String testo, int stelle, String username) {
-        String countQuery = "SELECT COALESCE(MAX(id_recensione), 0) + 1 AS next_id FROM Recensioni";
-        String insertQuery = "INSERT INTO Recensioni (id_recensione, testo, stelle, risposta, id_ristorante, username)" +
-                " VALUES (?, ?, ?, ?, ?, ?)";
-
-        Recensione nuova = new Recensione(id_recensione, ris.getId_ristorante(), testo, stelle, null, username);
+        //da aggiungere controlli su ris, username, testo e stelle
+        String insertQuery = "INSERT INTO Recensioni (testo, stelle, risposta, id_ristorante, username)" +
+                " VALUES (?, ?, ?, ?, ?)";
 
         try (Connection conn = ConnessioneDatabase.getConnection();
-
              PreparedStatement pstmt = conn.prepareStatement(insertQuery, Statement.RETURN_GENERATED_KEYS)) {
-
-            pstmt.setInt(1, id_recensione);
-            pstmt.setString(2, testo);
-            pstmt.setInt(3, stelle);
-            pstmt.setNull(4, Types.VARCHAR);
-            pstmt.setInt(5, ris.getId_ristorante());
-            pstmt.setString(6, username);
-
+            pstmt.setString(1, testo);
+            pstmt.setInt(2, stelle);
+            pstmt.setNull(3, Types.VARCHAR);
+            pstmt.setInt(4, ris.getId_ristorante());
+            pstmt.setString(5, username);
             pstmt.executeUpdate();
-
-            try (ResultSet generatedKeys = pstmt.getGeneratedKeys()) {
-                if (generatedKeys.next()) {
-                    int idGenerato = generatedKeys.getInt(1);
-                    nuova.setId_recensione(idGenerato); // Aggiorniamo l'oggetto Java
-                } else {
-                    throw new SQLException("La creazione della recensione è fallita, nessun ID ottenuto.");
-                }
-            }
-
+            //aggiornaMediaStelle(conn, rec.getIdRistorante());
         } catch (SQLException e) {
             System.out.println("Errore nell'inserimento della recensione: " + e.getMessage());
         }
     }
 
     public void eliminaRecensione(Recensione rec, Utente utente) throws IllegalArgumentException {
+        //aggiunta di verifica su rec, utente, username non null
+        //aggiunta di controlli su username utente=username recensione
         String query = "DELETE FROM Recensioni WHERE id_recensione = ?";
 
         try (Connection conn = ConnessioneDatabase.getConnection();
@@ -149,36 +138,10 @@ public class GestoreRecensione {
             if (rigaMod == 0) {
                 throw new IllegalArgumentException("Recensione non trovata");
             }
+            //aggiornaMediaStelle(conn, rec.getIdRistorante());
 
         } catch (SQLException e) {
             System.out.println("Errore nell'eliminazione della recensione: " + e.getMessage());
-        }
-    }
-
-    public void visualizzaRiepilogo(Ristorante ris, String testo, int stelle) {
-        String sql = "SELECT COUNT(*) AS numero_recensioni, AVG(stelle) AS media_stelle " +
-                "FROM Recensioni WHERE id_ristorante = ?";
-
-        try (Connection conn = ConnessioneDatabase.getConnection();
-             PreparedStatement pstmt = conn.prepareStatement(sql)) {
-
-            // Inseriamo l'ID del ristorante al posto del punto interrogativo
-            pstmt.setInt(1, ris.getId_ristorante());
-
-            // Eseguiamo la query di lettura
-            try (ResultSet rs = pstmt.executeQuery()) {
-                if (rs.next()) {
-                    int numeroRecensioni = rs.getInt("numero_recensioni");
-                    double mediaStelle = rs.getDouble("media_stelle");
-
-                    System.out.println("--- Riepilogo Recensioni ---");
-                    System.out.println("Totale recensioni: " + numeroRecensioni);
-                    System.out.println("Media stelle: " + mediaStelle);
-                }
-            }
-
-        } catch (SQLException e) {
-            System.out.println("Errore nel calcolo del riepilogo: " + e.getMessage());
         }
     }
 
@@ -249,10 +212,9 @@ public class GestoreRecensione {
         return haLasciato;
     }
 
-    public static String gestisciInputOpzionale(String msg, Scanner sc, boolean blank) {
-        System.out.println(msg);
-        return sc.nextLine();
-    }
+    //private void aggiornaMediaStelle(Connection conn, int idRistorante) throws SQLException{
+    // aggiungere corpo metodo per aggiornare le stelle della tabella ristoranti
+    // }
 }
 
 

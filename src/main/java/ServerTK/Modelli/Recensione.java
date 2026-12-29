@@ -1,5 +1,6 @@
 package ServerTK.Modelli;
 
+import java.io.Serializable;
 import java.util.Objects;
 
 /**
@@ -12,7 +13,8 @@ import java.util.Objects;
  * @author Greta Giorgetti 761628 VA
  * @version 1.0
  */
-public class Recensione {
+public class Recensione implements Serializable {
+    private static final long serialVersionUID = 1L;
 
     //CAMPI
 

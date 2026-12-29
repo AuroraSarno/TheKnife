@@ -8,7 +8,6 @@ import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 import java.util.List;
 import java.util.Date;
-import java.util.List;
 
 public class TheKnifeImpl extends UnicastRemoteObject implements TheKnifeInterface {
     private static final long serialVersionUID = 1L;
@@ -93,10 +92,6 @@ public class TheKnifeImpl extends UnicastRemoteObject implements TheKnifeInterfa
 
     public void eliminaRecensione(Recensione rec, Utente utente) throws RemoteException, IllegalArgumentException {
         gestoreRecensione.eliminaRecensione(rec, utente);
-    }
-
-    public void visualizzaRiepilogo(Ristorante ris, String testo, int stelle) throws IllegalArgumentException, RemoteException {
-        gestoreRecensione.visualizzaRiepilogo(ris, testo, stelle);
     }
 
     public List<Recensione> visualizzaRecensioniperUtente(Utente u) throws IllegalArgumentException, RemoteException {

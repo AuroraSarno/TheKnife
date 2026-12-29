@@ -3,6 +3,7 @@ package ServerTK.Modelli;
 import java.io.Serializable;
 
 public class Ristorante implements Serializable {
+    private static final long serialVersionUID = 1L;
     //campi
     private int id_ristorante;
     /**
@@ -63,8 +64,6 @@ public class Ristorante implements Serializable {
     /**
      * Costruisce un nuovo oggetto <code>Ristorante</code> inizializzando tutti i suoi campi.
      * @param nome  Il nome del ristorante.
-     * @param nazione  La nazione di appartenenza.
-     * @param citta  La città di appartenenza.
      * @param indirizzo  L'indirizzo civico.
      * @param latitudine  La latifudine geografica.
      * @param longitudine  La longitudine geografica.

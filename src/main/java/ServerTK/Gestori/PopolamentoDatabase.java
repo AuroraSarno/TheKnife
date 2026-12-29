@@ -124,9 +124,9 @@ public class PopolamentoDatabase {
                 String[] campi = riga.split(",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)", -1);
 
                 String nomeCitta = campi[0].replace("\"", "").trim();
-                double latitudine = Double.parseDouble(campi[2].replace("\"", "").trim());
-                double longitudine = Double.parseDouble(campi[3].replace("\"", "").trim());
-                String nomeNazione = campi[4].replace("\"", "").trim();
+                double latitudine = Double.parseDouble(campi[1].replace("\"", "").trim());
+                double longitudine = Double.parseDouble(campi[2].replace("\"", "").trim());
+                String nomeNazione = campi[3].replace("\"", "").trim();
 
                 if (nomeCitta.isEmpty() || nomeNazione.isEmpty()) continue;
 

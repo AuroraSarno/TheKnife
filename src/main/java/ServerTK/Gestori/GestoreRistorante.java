@@ -30,7 +30,9 @@ public class GestoreRistorante{
         }
 
         if(tipoCucina != null && !tipoCucina.trim().isEmpty()){
+            //modifica stringa query con LOWER(tipoCucina) e LOWER(?), case sensitive
             sql.append(" AND tipoCucina = ?");
+            //aggiungi un trim prima di aggiungerlo
             valoriParametri.add(tipoCucina);
         }
 
@@ -102,6 +104,7 @@ public class GestoreRistorante{
 
     //Inserisci un ristorante nella tabella
     public boolean aggiungiRistorante(Ristorante r) {
+        //aggiunta controllo r=null
         String sql = "INSERT INTO Ristoranti (nome, indirizzo, latitudine, longitudine, prezzoMedio, " +
                 "delivery, prenotazione, tipoCucina, stelle, usernameRistoratore, id_citta) VALUES(?,?,?,?,?,?,?,?,?,?,?)";
 
@@ -113,9 +116,11 @@ public class GestoreRistorante{
             ps.setDouble(3,r.getLatitudine());
             ps.setDouble(4,r.getLongitudine());
             ps.setInt(5, r.getPrezzoMedio());
+            //modifica delivery e prenotazione passando Boolean.TRUE.equals(r.getDelivery())
             ps.setBoolean(6,r.getDelivery());
             ps.setBoolean(7,r.getPrenotazione());
             ps.setString(8, r.getTipoCucina());
+            //aggiunta controllo r.getstelle diverso da null, se diverso metto stelle, senno ps.setNull
             ps.setObject(9, r.getStelle());
             ps.setString(10, r.getProprietario());
             ps.setInt(11, r.getId_citta());
@@ -178,7 +183,7 @@ public class GestoreRistorante{
      */
     public List<String> getTipiCucinaLista(){
         List<String> tipiCucina = new ArrayList<>();
-
+        //modifica string sql aggiungendo controllo where tipocucina is not null, ordina poi il risultato con order by
         String sql = "SELECT DISTINCT tipoCucina FROM Ristoranti";
 
         try(Connection con = ConnessioneDatabase.getConnection();
