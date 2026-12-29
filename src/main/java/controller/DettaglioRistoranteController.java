@@ -10,11 +10,13 @@ import eccezioni.ListaVuotaException;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.VBox;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 import java.io.IOException;
 import java.io.InputStream;
@@ -96,7 +98,7 @@ public class DettaglioRistoranteController {
         try {
             listRec = theKnife.visualizzaRecensioniPerRistoratore(ristoranteCorrente);
         } catch (RemoteException e) {
-            System.err.println("Errore connessione server RMI"+ e.getMessage());
+            System.err.println("Errore connessione server RMI: "+ e.getMessage());
         }
         stampaGrigliaRecensioni(listRec);
     }
@@ -114,9 +116,9 @@ public class DettaglioRistoranteController {
             }
 
         } catch (ListaVuotaException e) {
-            System.out.println("Lista preferiti vuota per utente" + u.getUsername() + e.getMessage());
+            System.out.println("Lista preferiti vuota per utente: " + u.getUsername() + e.getMessage());
         } catch (RemoteException e) {
-            System.err.println("Errore connessione server RMI"+ e.getMessage());
+            System.err.println("Errore connessione server RMI: "+ e.getMessage());
         }
         return false;
     }
@@ -176,7 +178,26 @@ public class DettaglioRistoranteController {
     }
 
     @FXML
-   // public void lasciaRecesione(){}
+    public void lasciaRecensione(){
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/graficaFXML/popup/AggiungiRecensione.fxml"));
+            Parent root = loader.load();
+
+            AggiuntaRecensioneController aggiuntaRecensioneController = loader.getController();
+            aggiuntaRecensioneController.impostaRistorante(ristoranteCorrente);
+
+            Stage popUpAggRecensione = new Stage();
+            popUpAggRecensione.setScene(new Scene(root));
+            popUpAggRecensione.initOwner(btnLasciaRecensione.getScene().getWindow());
+            popUpAggRecensione.initModality(Modality.APPLICATION_MODAL);
+            popUpAggRecensione.showAndWait();
+
+            ricaricaRecensione();
+
+        }catch(Exception e){
+            e.printStackTrace();
+        }
+    }
 
     @FXML
     private void togglePreferito(){
@@ -193,18 +214,18 @@ public class DettaglioRistoranteController {
                 theKnife.cancellaPreferiti(utente, ristoranteCorrente);
                 operazioneRiuscita = true;
             } catch (ListaVuotaException e) {
-                System.err.println("Lista preferiti vuota per utente" + utente.getUsername() + e.getMessage());
+                System.err.println("Lista preferiti vuota per utente: " + utente.getUsername() + e.getMessage());
             } catch (RemoteException e) {
-                System.err.println("Errore connessione server RMI" + e.getMessage());
+                System.err.println("Errore connessione server RMI: " + e.getMessage());
             }
         } else{
                 try {
                     theKnife.aggiungiPreferiti(utente, ristoranteCorrente);
                     operazioneRiuscita = true;
                 } catch (IllegalArgumentException e) {
-                    System.err.println("Ristorante già nei preferiti dell'utente" + utente.getUsername() + e.getMessage());
+                    System.err.println("Ristorante già nei preferiti dell'utente: " + utente.getUsername() + e.getMessage());
                 } catch (RemoteException e) {
-                    System.err.println("Errore connessione server RMI" + e.getMessage());
+                    System.err.println("Errore connessione server RMI: " + e.getMessage());
                 }
             }
 
@@ -221,7 +242,7 @@ public class DettaglioRistoranteController {
             if(stream != null){
                 imgCuore.setImage(new Image(stream));
             }else {
-                System.err.println("Immagine cuore non trovata" + percorso);
+                System.err.println("Immagine cuore non trovata: " + percorso);
             }
         }catch (IOException e){
             e.printStackTrace();

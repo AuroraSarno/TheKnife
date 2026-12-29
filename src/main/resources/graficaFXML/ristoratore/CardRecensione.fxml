@@ -45,10 +45,28 @@
         <Label fx:id="lblTestoRisposta" maxWidth="1.7976931348623157E308" minHeight="-Infinity" style="-fx-text-fill: #444444; -fx-font-size: 14px;" wrapText="true" />
     </VBox>
 
-    <!-- RIGA 4: Bottone Rispondi (visibile solo al ristoratore) -->
-    <HBox alignment="BOTTOM_RIGHT">
-        <Button id="btnRisposaRecensione" fx:id="btnRispondi" mnemonicParsing="false" onAction="#apriPopUpRispostaRecensione" style="-fx-background-color: transparent; -fx-border-color: #618569; -fx-border-radius: 20; -fx-text-fill: #618569; -fx-padding: 6 16 6 16;" text="Rispondi">
+    <!-- RIGA 4: Bottoni azione (visibili in base al ruolo e all'autore) -->
+    <HBox fx:id="boxAzioni" alignment="BOTTOM_RIGHT" spacing="10.0" managed="false" visible="false">
+        <Button fx:id="btnElimina" disable="true" managed="false" mnemonicParsing="false" onAction="#eliminaRecensione" style="-fx-background-color: transparent; -fx-border-color: #b02a37; -fx-border-radius: 20; -fx-text-fill: #b02a37; -fx-padding: 6 16 6 16;" text="Elimina" visible="false">
             <font>
+                <Font name="System Bold" size="14.0" />
+            </font>
+            <cursor>
+                <Cursor fx:constant="HAND" />
+            </cursor>
+        </Button>
+
+        <Button fx:id="btnModifica" disable="true" managed="false" mnemonicParsing="false" onAction="#apriPopUpModificaRecensione" style="-fx-background-color: transparent; -fx-border-color: #618569; -fx-border-radius: 20; -fx-text-fill: #618569; -fx-padding: 6 16 6 16;" text="Modifica" visible="false">
+            <font>
+                <Font name="System Bold" size="14.0" />
+            </font>
+            <cursor>
+                <Cursor fx:constant="HAND" />
+            </cursor>
+        </Button>
+
+        <Button id="btnRisposaRecensione" fx:id="btnRispondi" disable="true" managed="false" mnemonicParsing="false" onAction="#apriPopUpRispostaRecensione" style="-fx-background-color: transparent; -fx-border-color: #618569; -fx-border-radius: 20; -fx-text-fill: #618569; -fx-padding: 6 16 6 16;" text="Rispondi" visible="false">
+        <font>
                 <Font name="System Bold" size="14.0" />
             </font>
             <cursor>

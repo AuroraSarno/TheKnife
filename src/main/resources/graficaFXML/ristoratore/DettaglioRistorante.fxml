@@ -103,7 +103,7 @@
 
          <!-- Bottone Recensione (in basso a destra) -->
          <HBox alignment="BOTTOM_RIGHT">
-            <Button fx:id="btnLasciaRecensione" onAction="#lasciaRecesione" style="-fx-background-color: white; -fx-text-fill: #6B8E6F; -fx-background-radius: 20; -fx-font-weight: bold; -fx-padding: 10 20 10 20;" text="Lascia una Recensione" />
+            <Button fx:id="btnLasciaRecensione" onAction="#lasciaRecensione" style="-fx-background-color: white; -fx-text-fill: #6B8E6F; -fx-background-radius: 20; -fx-font-weight: bold; -fx-padding: 10 20 10 20;" text="Lascia una Recensione" />
          </HBox>
       </VBox>
    </left>
