@@ -3,10 +3,7 @@ package ServerTK.Gestori;
 
 import ServerTK.Modelli.Ristorante;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -15,7 +12,6 @@ public class GestoreRistorante{
     //Metodi
 
     //Ricerca ristorante con filtro
-    //Capire se fare ricerca anche tramite nome ristorante
     public List<Ristorante> cercaRistoranti(String nome, String tipoCucina, Double prezzoMin, Double prezzoMax,
                                             Boolean delivery, Boolean prenotazione, Double stelle, Integer idCitta){
 
@@ -30,10 +26,8 @@ public class GestoreRistorante{
         }
 
         if(tipoCucina != null && !tipoCucina.trim().isEmpty()){
-            //modifica stringa query con LOWER(tipoCucina) e LOWER(?), case sensitive
-            sql.append(" AND tipoCucina = ?");
-            //aggiungi un trim prima di aggiungerlo
-            valoriParametri.add(tipoCucina);
+            sql.append(" AND LOWER(tipoCucina) = LOWER(?)");
+            valoriParametri.add(tipoCucina.trim());
         }
 
         if(prezzoMin != null){
@@ -104,7 +98,9 @@ public class GestoreRistorante{
 
     //Inserisci un ristorante nella tabella
     public boolean aggiungiRistorante(Ristorante r) {
-        //aggiunta controllo r=null
+        if(r == null){
+            return false;
+        }
         String sql = "INSERT INTO Ristoranti (nome, indirizzo, latitudine, longitudine, prezzoMedio, " +
                 "delivery, prenotazione, tipoCucina, stelle, usernameRistoratore, id_citta) VALUES(?,?,?,?,?,?,?,?,?,?,?)";
 
@@ -116,12 +112,14 @@ public class GestoreRistorante{
             ps.setDouble(3,r.getLatitudine());
             ps.setDouble(4,r.getLongitudine());
             ps.setInt(5, r.getPrezzoMedio());
-            //modifica delivery e prenotazione passando Boolean.TRUE.equals(r.getDelivery())
-            ps.setBoolean(6,r.getDelivery());
-            ps.setBoolean(7,r.getPrenotazione());
+            ps.setBoolean(6,Boolean.TRUE.equals(r.getDelivery()));
+            ps.setBoolean(7,Boolean.TRUE.equals(r.getPrenotazione()));
             ps.setString(8, r.getTipoCucina());
-            //aggiunta controllo r.getstelle diverso da null, se diverso metto stelle, senno ps.setNull
-            ps.setObject(9, r.getStelle());
+            if(r.getStelle() != null){
+                ps.setDouble(9, r.getStelle());
+            }else{
+                ps.setNull(9, Types.DOUBLE);
+            }
             ps.setString(10, r.getProprietario());
             ps.setInt(11, r.getId_citta());
 
@@ -183,8 +181,7 @@ public class GestoreRistorante{
      */
     public List<String> getTipiCucinaLista(){
         List<String> tipiCucina = new ArrayList<>();
-        //modifica string sql aggiungendo controllo where tipocucina is not null, ordina poi il risultato con order by
-        String sql = "SELECT DISTINCT tipoCucina FROM Ristoranti";
+        String sql = "SELECT DISTINCT tipoCucina FROM Ristoranti WHERE tipoCucina IS NOT NULL ORDER BY tipoCucina";
 
         try(Connection con = ConnessioneDatabase.getConnection();
             PreparedStatement ps = con.prepareStatement(sql)) {
