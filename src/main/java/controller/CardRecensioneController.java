@@ -1,7 +1,7 @@
 package controller;
 
+import ServerTK.RMI.TheKnifeInterface;
 import ClientTK.ConnessioneRMI;
-import ClientTK.TheKnifeInterface;
 import ServerTK.Modelli.Recensione;
 import ServerTK.Modelli.Utente;
 import ClientTK.Sessione;
@@ -17,12 +17,12 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
-
 import java.rmi.RemoteException;
 import java.util.Optional;
 
 public class CardRecensioneController {
 
+    //aggiungere lblNomeRistorante, da aggiungere anche nella schermata fxml
     @FXML
     private Label lblNomeCliente;
     @FXML
@@ -42,13 +42,17 @@ public class CardRecensioneController {
     @FXML
     private HBox boxAzioni;
 
-
     private Recensione recensione;
     private Runnable onRecensioniCambiate;
 
+    //public void setNomeRistorante(String nomeRistorante){
+    //aggiungi corpo, controlla se non è null o vuota la stringa e poi setti text della lblNomeRistorante e la rendi visibile
+    //}
     public void impostaDatiRecensione(Recensione r, Runnable run) {
         this.recensione = r;
         this.onRecensioniCambiate = run;
+        //per la lbl nome cliente se l'utente è guest deve mostrare utente anonimo,
+        // quindi aggiungi un controllo per scegliere se prendere username della recensione o utente anonimo
         lblNomeCliente.setText(r.getUsername());
         lblTestoRecensione.setText(r.getTesto());
         lblVoto.setText("⭐ " + r.getStelle());
@@ -97,6 +101,7 @@ public class CardRecensioneController {
 
     @FXML
     public void apriPopUpRispostaRecensione(){
+        //aggiunta controlli su rec e utenti non null e ruolo ristoratore (gli stessi che hai già messo nel metodo sotto)
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/graficaFXML/ristoratore/PopupRispostaRecensione.fxml"));
             Parent root = loader.load();
@@ -114,6 +119,7 @@ public class CardRecensioneController {
                 onRecensioniCambiate.run();
             }
         }catch(Exception e){
+            //mostrare un alert per comunicare al cliente tramite mostraErrore
             e.printStackTrace();
         }
 
@@ -138,10 +144,12 @@ public class CardRecensioneController {
             aggRecensione.initModality(Modality.APPLICATION_MODAL);
             aggRecensione.showAndWait();
 
+            //modifica controllo mettendo anche aggiuntaRecensioneController.isSalvata(), se non conclude l'operazione sull'altra pagina non ti serve cambiare
             if(onRecensioniCambiate != null){
                 onRecensioniCambiate.run();
             }
         }catch(Exception e){
+            //anche in questo caso mostra alert all'utente tramite mostraErrore
             e.printStackTrace();
         }
     }

@@ -1,16 +1,22 @@
 package controller;
 
+import ClientTK.ConnessioneRMI;
 import ClientTK.Sessione;
+import ServerTK.Modelli.Citta;
+import ServerTK.RMI.TheKnifeInterface;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.*;
 import javafx.scene.control.Button;
-import javafx.scene.layout.AnchorPane;
-import javafx.scene.layout.HBox;
+import javafx.scene.control.ChoiceDialog;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.rmi.Remote;
+import java.rmi.RemoteException;
+import java.util.List;
+import java.util.Optional;
 
 public class ControllerBenvenuto {
     @FXML
@@ -24,9 +30,7 @@ public class ControllerBenvenuto {
     private void cambiaScena(ActionEvent event, String percorsoFXML) throws IOException{
         Parent root= FXMLLoader.load(getClass().getResource(percorsoFXML));
         Stage currentStage=(Stage)((Node)event.getSource()).getScene().getWindow();
-        Scene scene=new Scene(root, currentStage.getWidth(), currentStage.getHeight());
-        currentStage.setScene(scene);
-        currentStage.show();
+        currentStage.getScene().setRoot(root);
     }
 
     @FXML
@@ -41,9 +45,34 @@ public class ControllerBenvenuto {
     }
     @FXML
     public void actionGuest(ActionEvent event) throws IOException {
-        //cambiare ricerca con percorso home creato da greta
-        //Sessione.getInstance().logout(); -> per essere sicuri che non rimangano utenti loggati
-        String percorsoFXML = "/graficaFXML/ricerca/Ricerca.fxml";
+        Sessione.getInstance().logout();
+        try {
+            TheKnifeInterface theKnife = ConnessioneRMI.getServer();
+            List<String> nazioni = theKnife.listaNazione();
+            ChoiceDialog<String> dlgNazione = new ChoiceDialog<>(null, nazioni);
+            dlgNazione.setTitle("Scegli la nazione");
+            dlgNazione.setHeaderText("Seleziona una nazione per vedere i ristoranti vicini a te");
+            dlgNazione.initOwner(((Node) event.getSource()).getScene().getWindow());
+            Optional<String> nazScelta = dlgNazione.showAndWait();
+            if (nazScelta.isEmpty()) {
+                return;
+            }
+            Sessione.getInstance().setNazioneGuest(nazScelta.get());
+            List<Citta> cittaList = theKnife.listaCittaPerNazione(nazScelta.get());
+            ChoiceDialog<Citta> dlgCitta = new ChoiceDialog<>(null, cittaList);
+            dlgCitta.setTitle("Scegli la città");
+            dlgCitta.setHeaderText("Seleziona una città");
+            dlgCitta.initOwner(((Node) event.getSource()).getScene().getWindow());
+            Optional<Citta> cittaScelta = dlgCitta.showAndWait();
+            if (cittaScelta.isEmpty()){
+                return;
+            }
+            Sessione.getInstance().setLuogoGuest(cittaScelta.get());
+        }catch (RemoteException e){
+
+        }
+        String percorsoFXML = "/graficaFXML/ricerca/Utenti.fxml";
         cambiaScena(event, percorsoFXML);
+
     }
 }

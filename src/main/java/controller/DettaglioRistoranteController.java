@@ -1,7 +1,7 @@
 package controller;
 
+import ServerTK.RMI.TheKnifeInterface;
 import ClientTK.ConnessioneRMI;
-import ClientTK.TheKnifeInterface;
 import ClientTK.Sessione;
 import ServerTK.Modelli.Recensione;
 import ServerTK.Modelli.Ristorante;
@@ -26,6 +26,7 @@ import java.util.List;
 
 public class DettaglioRistoranteController {
 
+    //aggiungi lblNumeroRecensioni, da aggiungere anche nella schermata
     @FXML
     private Label lblTitolo;
     @FXML
@@ -50,6 +51,7 @@ public class DettaglioRistoranteController {
 
 
     public void impostaDati(Ristorante ristorante) {
+        //aggiunta controllo ristorante = null esco
         TheKnifeInterface theKnife = ConnessioneRMI.getServer();
         //Aggiorno i testi semplici della colonna fissa
         lblTitolo.setText(ristorante.getNome());
@@ -100,8 +102,15 @@ public class DettaglioRistoranteController {
         } catch (RemoteException e) {
             System.err.println("Errore connessione server RMI: "+ e.getMessage());
         }
+        //aggiornaMediaStelleUI(listRec);
         stampaGrigliaRecensioni(listRec);
     }
+
+    //private void aggiornaMediaStelleUI(List<Recensione> recensioni){
+    //aggiungi corpo, controlla non sia null/empty = segna nessun voto
+    //poi se non vuota fai direttamente tu la media leggendo tutte le recensioni e le loro stelle dalla lista
+    //da qui modifichi anche lblNumeroRecensioni contando quante recensioni ci sono nella lista (.size())
+    //}
 
     private boolean checkPreferito(Utente u, Ristorante r){
 
@@ -191,7 +200,7 @@ public class DettaglioRistoranteController {
             popUpAggRecensione.initOwner(btnLasciaRecensione.getScene().getWindow());
             popUpAggRecensione.initModality(Modality.APPLICATION_MODAL);
             popUpAggRecensione.showAndWait();
-
+            //aggiungi controllo che chiama aggiuntaRecensioneController.isSalvata(), solo in quel caso chiama metodo ricarica
             ricaricaRecensione();
 
         }catch(Exception e){

@@ -49,8 +49,8 @@
                   </Text>
                   <StackPane prefHeight="150.0" prefWidth="386.0">
                      <children>
-                        <TextField fx:id="campoInChiaro" prefHeight="55.0" prefWidth="386.0" />
-                        <PasswordField fx:id="campoSegreto" prefHeight="55.0" prefWidth="316.0" />
+                        <TextField fx:id="campoInChiaro" prefHeight="55.0" prefWidth="386.0" style="-fx-padding: 0 42 0 10" />
+                        <PasswordField fx:id="campoSegreto" prefHeight="55.0" prefWidth="316.0" style="-fx-padding: 0 42 0 10"/>
                         <ToggleButton fx:id="btnOcchio" minWidth="34.0" mnemonicParsing="false" prefHeight="31.0" prefWidth="34.0" StackPane.alignment="CENTER_RIGHT">
                            <opaqueInsets>
                               <Insets />

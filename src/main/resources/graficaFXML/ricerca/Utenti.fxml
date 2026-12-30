@@ -5,94 +5,84 @@
 <?import javafx.scene.control.CheckBox?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.control.TitledPane?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.TilePane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<HBox prefHeight="982.0" prefWidth="1917.0" style="-fx-background-color: #f4f4f4;"
-      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="controller.RecensioniController">
-
+<HBox prefHeight="982.0" prefWidth="1917.0" style="-fx-background-color: #f4f4f4;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.UtentiController">
     <children>
-
-        <StackPane minWidth="767.0" prefWidth="767.0" maxWidth="767.0"
-                   style="-fx-background-color: #67886b;">
+        <StackPane maxWidth="300.0" minWidth="260.0" prefWidth="270.0" style="-fx-background-color: #67886b;">
             <children>
 
-                <ImageView fx:id="imgSfondo" fitHeight="982.0" fitWidth="767.0"
-                           pickOnBounds="true" preserveRatio="true" StackPane.alignment="BOTTOM_LEFT">
+                <Label text="The Knife" textFill="WHITE" StackPane.alignment="TOP_LEFT">
+                    <font>
+                        <Font name="Georgia" size="38.0" />
+                    </font>
+                    <StackPane.margin>
+                        <Insets left="28.0" top="32.0" />
+                    </StackPane.margin>
+                </Label>
+
+
+                <VBox fx:id="boxCliente" managed="false" maxHeight="-Infinity" maxWidth="-Infinity" spacing="25.0" visible="false" StackPane.alignment="TOP_LEFT">
+                    <StackPane.margin>
+                        <Insets left="25.0" top="180.0" />
+                    </StackPane.margin>
+                    <children>
+                        <Button fx:id="btnRecensioni" mnemonicParsing="false" onAction="#onRecensioni" prefHeight="100.0" prefWidth="236.0" style="-fx-text-fill: #67886b;" text="Le tue RECENSIONI">
+                            <font>
+                                <Font size="16.0" />
+                            </font>
+                        </Button>
+                        <Button fx:id="btnPreferiti" mnemonicParsing="false" onAction="#onPreferiti" prefHeight="100.0" prefWidth="236.0" style="-fx-text-fill: #67886b;" text="I tuoi PREFERITI">
+                            <font>
+                                <Font size="20.0" />
+                            </font>
+                        </Button>
+                        <Button fx:id="btnLogout" mnemonicParsing="false" onAction="#onLogout" prefHeight="100.0" prefWidth="236.0" style="-fx-text-fill: #67886b;">
+                            <graphic>
+                                <ImageView fitHeight="35.0" fitWidth="35.0" pickOnBounds="true" preserveRatio="true">
+                                    <image>
+                                        <Image url="@../../immagini/logout.png" />
+                                    </image>
+                                </ImageView>
+                            </graphic>
+                        </Button>
+                    </children>
+                </VBox>
+                <ImageView fx:id="imgSfondo" fitHeight="482.0" fitWidth="260.0" pickOnBounds="true" StackPane.alignment="BOTTOM_CENTER">
                     <image>
                         <Image url="@../../immagini/coltelloForchettaSfondo.jpg" />
                     </image>
                 </ImageView>
 
-                <Label text="The Knife" textFill="WHITE" StackPane.alignment="TOP_LEFT">
-                    <font>
-                        <Font name="Georgia" size="64.0" />
-                    </font>
-                    <StackPane.margin>
-                        <Insets left="60.0" top="45.0" />
-                    </StackPane.margin>
-                </Label>
-
-
-                <VBox fx:id="boxCliente" spacing="80.0" visible="false" managed="false"
-                      maxHeight="-Infinity" maxWidth="-Infinity" StackPane.alignment="TOP_LEFT">
-                    <StackPane.margin>
-                        <Insets left="105.0" top="213.0" />
-                    </StackPane.margin>
-                    <children>
-                        <Button fx:id="btnRecensioni" mnemonicParsing="false" onAction="#onRecensioni"
-                                prefHeight="100.0" prefWidth="236.0"
-                                style="-fx-text-fill: #67886b;" text="Le tue RECENSIONI">
-                            <font>
-                                <Font size="20.0" />
-                            </font>
-                        </Button>
-                        <Button fx:id="btnPreferiti" mnemonicParsing="false" onAction="#onPreferiti"
-                                prefHeight="100.0" prefWidth="236.0"
-                                style="-fx-text-fill: #67886b;" text="I tuoi PREFERITI">
-                            <font>
-                                <Font size="20.0" />
-                            </font>
-                        </Button>
-                        <Button fx:id="btnDati" mnemonicParsing="false" onAction="#onDati"
-                                prefHeight="100.0" prefWidth="236.0"
-                                style="-fx-text-fill: #67886b;" text="I tuoi DATI">
-                            <font>
-                                <Font size="20.0" />
-                            </font>
-                        </Button>
-                    </children>
-                </VBox>
-
             </children>
         </StackPane>
 
 
-        <VBox spacing="20.0" HBox.hgrow="ALWAYS">
+        <VBox spacing="16.0" HBox.hgrow="ALWAYS">
             <padding>
-                <Insets bottom="30.0" left="35.0" right="35.0" top="25.0" />
+                <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
             </padding>
             <children>
 
                 <TextField fx:id="txtRicerca" prefHeight="42.0" promptText="Ricerca ristorante ..." />
 
-                <HBox spacing="40.0" VBox.vgrow="ALWAYS">
+                <HBox spacing="20.0" VBox.vgrow="ALWAYS">
                     <children>
 
-                        <TitledPane fx:id="paneFiltri" animated="false" prefWidth="415.0"
-                                    text="Filtri avanzati" collapsible="true" maxHeight="-Infinity">
+                        <TitledPane fx:id="paneFiltri" animated="false" collapsible="true" maxHeight="-Infinity" prefWidth="230.0" text="Filtri avanzati">
                             <content>
                                 <VBox spacing="6.0" style="-fx-background-color: #f4f4f4;">
                                     <padding>
-                                        <Insets bottom="10.0" left="6.0" right="6.0" top="4.0" />
+                                        <Insets bottom="10.0" left="8.0" right="8.0" top="6.0" />
                                     </padding>
                                     <children>
                                         <Label text="Tipo di cucina:" />
@@ -114,31 +104,37 @@
                                         <Label text="Stelle:" />
                                         <ComboBox fx:id="cmbStelle" prefWidth="188.0" />
 
-                                        <Label text="Inserisci città:" />
-                                        <ComboBox fx:id="cmbCitta" editable="true" prefWidth="188.0" />
+                                        <Label text="Città:" />
+                                        <ComboBox fx:id="cmbCitta" editable="false" prefWidth="188.0" />
+                                        <Button mnemonicParsing="false" onAction="#onResetFiltri" prefWidth="188.0" style="-fx-cursor: hand;" text="Reset filtri">
+                                            <VBox.margin>
+                                                <Insets top="8.0" />
+                                            </VBox.margin>
+                                        </Button>
                                     </children>
                                 </VBox>
                             </content>
                         </TitledPane>
-
-                        <ListView fx:id="listaRistoranti" HBox.hgrow="ALWAYS" />
-
+                        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" style="-fx-background-color: transparent; -fx-background: #f4f4f4;" HBox.hgrow="ALWAYS">
+                            <content>
+                                <TilePane fx:id="grigliaRistoranti" alignment="TOP_LEFT" hgap="20.0" vgap="20.0">
+                                    <padding>
+                                        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+                                    </padding>
+                                </TilePane>
+                            </content>
+                        </ScrollPane>
                     </children>
                 </HBox>
 
-                <HBox fx:id="boxGuest" alignment="CENTER" spacing="150.0"
-                      prefHeight="100.0" minHeight="100.0">
+                <HBox fx:id="boxGuest" alignment="CENTER" minHeight="100.0" prefHeight="100.0" spacing="150.0">
                     <children>
-                        <Button fx:id="btnLogin" mnemonicParsing="false" onAction="#onLogin"
-                                prefHeight="100.0" prefWidth="270.0"
-                                style="-fx-background-color: #67886b; -fx-text-fill: white;" text="Login">
+                        <Button fx:id="btnLogin" mnemonicParsing="false" onAction="#onLogin" prefHeight="100.0" prefWidth="270.0" style="-fx-background-color: #67886b; -fx-text-fill: white;" text="Login">
                             <font>
                                 <Font size="24.0" />
                             </font>
                         </Button>
-                        <Button fx:id="btnAccedi" mnemonicParsing="false" onAction="#onAccedi"
-                                prefHeight="100.0" prefWidth="270.0"
-                                style="-fx-background-color: #67886b; -fx-text-fill: white;" text="Accedi">
+                        <Button fx:id="btnRegistrazione" mnemonicParsing="false" onAction="#onRegistrazione" prefHeight="100.0" prefWidth="270.0" style="-fx-background-color: #67886b; -fx-text-fill: white;" text="Registrazione">
                             <font>
                                 <Font size="24.0" />
                             </font>

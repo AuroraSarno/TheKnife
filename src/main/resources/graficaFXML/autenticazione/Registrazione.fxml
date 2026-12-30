@@ -182,7 +182,7 @@
                   </HBox>
                   <HBox alignment="CENTER" layoutX="25.0" layoutY="1213.0" prefHeight="120.0" spacing="100.0">
                      <children>
-                        <Button mnemonicParsing="false" onAction="#handleRegistrati" style="-fx-background-radius: 30;" text="Registrati" textFill="#618569">
+                        <Button fx:id="btnRegistrati" mnemonicParsing="false" onAction="#handleRegistrati" style="-fx-background-radius: 30;" text="Registrati" textFill="#618569">
                            <font>
                               <Font size="25.0" />
                            </font>

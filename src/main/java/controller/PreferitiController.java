@@ -1,8 +1,8 @@
 package controller;
 
+import ServerTK.RMI.TheKnifeInterface;
 import ClientTK.ConnessioneRMI;
 import ClientTK.Sessione;
-import ClientTK.TheKnifeInterface;
 import ServerTK.Modelli.Ristorante;
 import ServerTK.Modelli.Utente;
 import eccezioni.ListaVuotaException;
@@ -13,9 +13,6 @@ import javafx.scene.Parent;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.input.MouseButton;
-import javafx.scene.input.MouseEvent;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
@@ -67,6 +64,7 @@ public class PreferitiController {
             }
 
         } catch (ListaVuotaException e) {
+            //mostra su grafica l'alert che lo faccia capire all'utente, l'utente non vede le stampe
             // Nessun preferito per questo utente
             System.out.println("Nessun preferito per l'utente " + utenteLoggato.getUsername()
                     + ": " + e.getMessage());
@@ -112,7 +110,7 @@ public class PreferitiController {
             Parent card = loader.load();
 
             CardRistoranteController cardController = loader.getController();
-            cardController.impostaDatiRistorante(ristorante);
+            cardController.impostaDatiRistorante(ristorante, true, () -> rimuoviDaVistaLocale(ristorante));
 
             return card;
         } catch (IOException e) {
@@ -121,86 +119,16 @@ public class PreferitiController {
         }
     }
 
-    // OPERAZIONI SUI PREFERITI
-
-    /**
-     * Elimina il ristorante dai preferiti sul server e, se va bene,
-     * lo rimuove anche dalla lista locale e aggiorna la UI.
-     */
-    private void eliminaPreferito(Ristorante ristorante) {
-        Utente utenteLoggato = Sessione.getInstance().getUtenteLoggato();
-        if (utenteLoggato == null) {
-            mostraMessaggioErrore("Sessione non valida",
-                    "Non risulti loggato. Non è possibile modificare i preferiti.");
-            return;
-        }
-
-        try {
-            TheKnifeInterface theKnife = ConnessioneRMI.getServer();
-            theKnife.cancellaPreferiti(utenteLoggato, ristorante);
-
-            // rimuovo dalla lista locale
-            for (int i = 0; i < preferitiCorrenti.size(); i++) {
-                Ristorante corrente = preferitiCorrenti.get(i);
-                if (corrente.getId_ristorante() == ristorante.getId_ristorante()) {
-                    preferitiCorrenti.remove(i);
-                    break;
-                }
-            }
-
-            aggiornaVista();
-
-        } catch (ListaVuotaException e) {
-            // anche se il ristorante non è nei preferiti aggiorno la lista per sicurezza
-            System.out.println("Ristorante non presente tra i preferiti: " + e.getMessage());
-            for (int i = 0; i < preferitiCorrenti.size(); i++) {
-                Ristorante corrente = preferitiCorrenti.get(i);
-                if (corrente.getId_ristorante() == ristorante.getId_ristorante()) {
-                    preferitiCorrenti.remove(i);
-                    break;
-                }
-            }
-            aggiornaVista();
-
-        } catch (RemoteException e) {
-            e.printStackTrace();
-            mostraMessaggioErrore("Errore di connessione",
-                    "Non è stato possibile rimuovere il preferito dal server.\nRiprova più tardi.");
-        }
-    }
-
-    // NAVIGAZIONE
-
-    /**
-     * Apre la schermata di dettaglio ristorante nella finestra principale
-     * e chiude il popup dei preferiti.
-     */
-    private void apriDettaglioRistorante(Ristorante ristorante) throws IOException {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/graficaFXML/ristoratore/DettaglioRistorante.fxml"));
-        Parent root = loader.load();
-
-        DettaglioRistoranteController controllerDettaglio = loader.getController();
-        controllerDettaglio.impostaDati(ristorante);
-
-        // Stage del popup dei preferiti
-        Stage popupStage = (Stage) vboxPreferiti.getScene().getWindow();
-
-        // Finestra principale (owner del popup)
-        Stage mainStage = (Stage) popupStage.getOwner();
-
-        // Imposto il dettaglio nella finestra principale
-        mainStage.getScene().setRoot(root);
-        mainStage.setTitle("Dettagli Ristorante");
-
-        // Chiudo il popup dei preferiti
-        popupStage.close();
-    }
-
     @FXML
     private void chiudi() {
         ((Stage) vboxPreferiti.getScene().getWindow()).close();
     }
 
+    //metodo per aggiornare UI
+    private void rimuoviDaVistaLocale(Ristorante ristorante){
+        preferitiCorrenti.removeIf(r -> r.getId_ristorante() == ristorante.getId_ristorante());
+        aggiornaVista();
+    }
     // UTILITY
 
     private void mostraMessaggioErrore(String titolo, String messaggio) {

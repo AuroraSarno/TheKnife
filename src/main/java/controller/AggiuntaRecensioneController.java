@@ -1,15 +1,14 @@
 package controller;
 
+import ServerTK.RMI.TheKnifeInterface;
 import ClientTK.ConnessioneRMI;
 import ClientTK.Sessione;
-import ClientTK.TheKnifeInterface;
 import ServerTK.Modelli.*;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
-
 import java.rmi.RemoteException;
 import java.util.List;
 
@@ -30,11 +29,29 @@ public class AggiuntaRecensioneController {
     private Ristorante ristorante;
     private List<Button> stelle;
     private int votoSelezionato = 0; // 0 = nessuna stella ancora selezionata
+    private boolean salvata = false;
 
+    //metodo flag per i chiamanti della schermata per evitare di ricaricare la UI se il salvataggio non avviene
+    public boolean isSalvata(){
+        return salvata;
+    }
     // Chiamato da chi apre il popup, subito dopo loader.load()
-
+    //caso aggiunta
     public void impostaRistorante(Ristorante ristorante) {
         this.ristorante = ristorante;
+        this.recensioneDaModificare = null;
+        this.salvata =false;
+        aggiornaModalita();
+    }
+    //gestione del caso modifica
+    //metodo chiamato dalla schermata che vuole modificare la recensione, mi passa la recensione da modificare
+    public void impostaRecensioneDaModificare(Recensione recensione) {
+        this.recensioneDaModificare = recensione;
+        if (recensione != null) {
+            testoRecensione.setText(recensione.getTesto() == null ? "" : recensione.getTesto());
+            impostaStelle(recensione.getStelle());
+        }
+        aggiornaModalita();
     }
 
     @FXML
@@ -79,19 +96,23 @@ public class AggiuntaRecensioneController {
         //azzeriamo errori nel caso fossero visibili da prima
         erroreStelle.setVisible(false);
         erroreTesto.setVisible(false);
-        if(votoSelezionato<1){
+        if(votoSelezionato<1 || votoSelezionato > 5){
             erroreStelle.setVisible(true);
             return;
         }
-        String testo = testoRecensione.getText();
-        if(!(testo==null)) {
-            if (testo.length() > MAX_LUNGHEZZA_TESTO) {
-                erroreTesto.setVisible(true);
-                return;
-            }
+        String testo = (testoRecensione.getText() == null) ? "":testoRecensione.getText().trim();
+        if(testo.isEmpty()) {
+            erroreTesto.setText("Il testo della recensione non può essere vuoto");
+            erroreTesto.setVisible(true);
+            return;
+        }
+        if(testo.length() > MAX_LUNGHEZZA_TESTO){
+            erroreTesto.setText("Limite massimo di 250 caratteri raggiunto, inserire un testo più corto");
+            erroreTesto.setVisible(true);
+            return;
         }
         Utente loggato = Sessione.getInstance().getUtenteLoggato();
-        if(loggato==null){
+        if(loggato==null || loggato.getRuolo() != Utente.Ruolo.CLIENTE){
             mostraErrore("Errore","Sessione utente non valida. Riprova.");
             return;
         }
@@ -107,6 +128,7 @@ public class AggiuntaRecensioneController {
             }else{
             theKnife.inserisciRecensione(ristorante, 0,testoRecensione.getText(),votoSelezionato, loggato.getUsername());
             }
+            this.salvata = true;
             chiudiFinestra();
         }catch(RemoteException e){
             e.printStackTrace();
@@ -129,16 +151,7 @@ public class AggiuntaRecensioneController {
         alert.showAndWait();
     }
 
-    //gestione del caso modifica
-    //metodo chiamato dalla schermata che vuole modificare la recensione, mi passa la recensione da modificare
-    public void impostaRecensioneDaModificare(Recensione recensione) {
-        this.recensioneDaModificare = recensione;
-        if (recensione != null) {
-            testoRecensione.setText(recensione.getTesto() == null ? "" : recensione.getTesto());
-            impostaStelle(recensione.getStelle());
-        }
-        aggiornaModalita();
-    }
+
 
     private void aggiornaModalita() {
         boolean inModifica = (recensioneDaModificare != null);

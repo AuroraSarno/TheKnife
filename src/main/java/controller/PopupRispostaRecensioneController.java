@@ -1,7 +1,7 @@
 package controller;
 
+import ServerTK.RMI.TheKnifeInterface;
 import ClientTK.ConnessioneRMI;
-import ClientTK.TheKnifeInterface;
 import ServerTK.Modelli.Recensione;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
@@ -35,6 +35,7 @@ public class PopupRispostaRecensioneController {
         lblErrore.setVisible(false);
         lblErrore.setManaged(false);
         rispostaSalvata = false;
+        //controlla anche r non null
         if(r.getRispostaRecensione() != null){
             testoRispostaRecensione.setText(r.getRispostaRecensione());
         }else{
@@ -50,6 +51,7 @@ public class PopupRispostaRecensioneController {
 
     @FXML
     public void inviaRisposta(){
+        //setta la label errore non visibile
         if(recensioneDaModificare == null){
             mostraErrore("Recensione non trovata");
             return;
@@ -59,6 +61,7 @@ public class PopupRispostaRecensioneController {
             mostraErrore("Campo non può essere vuoto");
             return;
         }
+        //aggiungi controllo sulla lunghezza del testo (deve essere <= 250, sennò mostra errore che è troppo lungo)
 
         TheKnifeInterface theKnife = ConnessioneRMI.getServer();
 

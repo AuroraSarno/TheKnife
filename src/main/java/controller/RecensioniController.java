@@ -1,8 +1,8 @@
 package controller;
 
+import ServerTK.RMI.TheKnifeInterface;
 import ClientTK.ConnessioneRMI;
 import ClientTK.Sessione;
-import ClientTK.TheKnifeInterface;
 import ServerTK.Modelli.Recensione;
 import ServerTK.Modelli.Utente;
 import javafx.fxml.FXML;
@@ -46,19 +46,10 @@ public class RecensioniController {
         recensioniCorrenti.clear();
 
         Utente utenteLoggato = Sessione.getInstance().getUtenteLoggato();
-
+        //aggiunta controlli se utente è null o se non è cliente chiami aggiorna lista e return
         try {
             TheKnifeInterface theKnife = ConnessioneRMI.getServer();
-            List<Recensione> recensioni;
-
-            if (utenteLoggato != null) {
-                // utente loggato recupera le sue recensioni
-                recensioni = theKnife.visualizzaRecensioniperUtente(utenteLoggato);
-            } else {
-                // no utente loggato recupera tutte le recensioni
-                recensioni = theKnife.getRecensioni();
-            }
-
+            List<Recensione> recensioni = theKnife.visualizzaRecensioniperUtente(utenteLoggato);
             // Verifica se la lista è null o vuota
             if (recensioni != null) {
                 for (Recensione rec : recensioni) {
@@ -67,7 +58,8 @@ public class RecensioniController {
                     }
                 }
             }
-
+        }catch (IllegalArgumentException e){
+            //se non trova recensioni per l'utente lo ignora
         } catch (RemoteException e) {
             System.err.println("Errore nella connessione RMI: " + e.getMessage());
             e.printStackTrace();
@@ -111,8 +103,13 @@ public class RecensioniController {
             Parent card = loader.load();
 
             CardRecensioneController cardController = loader.getController();
-            cardController.impostaDatiRecensione(recensione, this::aggiornaVista);
-
+            cardController.impostaDatiRecensione(recensione, this::caricaRecensioniDaServer);
+          //  try{
+               // String nomeRist = ConnessioneRMI.getServer().getNomeRistoranteDaID(recensione.getIdRistorante());
+                //poi chiami setNomeRistorante del controller della card e passi nome rist per dare nome del ristorante alle card
+          //  }catch(RemoteException e){
+                //chiami setNomeRistorante passando null
+         //   }
             return card;
         } catch (IOException e) {
             e.printStackTrace();

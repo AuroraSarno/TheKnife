@@ -1,7 +1,7 @@
 package controller;
 
+import ServerTK.RMI.TheKnifeInterface;
 import ClientTK.ConnessioneRMI;
-import ClientTK.TheKnifeInterface;
 import ClientTK.Sessione;
 import ServerTK.Modelli.Ristorante;
 import ServerTK.Modelli.Utente;
@@ -44,6 +44,7 @@ public class AreaRistoratoreController {
         List<Ristorante> filtrati = new ArrayList<>();
 
         for(Ristorante r : ristorantiProprietario){
+            //controlla prima r.getNome diverso da null
             if(r.getNome().toLowerCase().contains(filtroTxtNuovo)){
                 filtrati.add(r);
             }
@@ -60,6 +61,7 @@ public class AreaRistoratoreController {
         try{
             listaRistoranti = theKnife.getRistoranteDi(utente.getUsername());
         } catch (RemoteException e) {
+            //mostra un alert al posto di stampa
             System.err.println("Errore connessione server RMI" + e.getMessage());
         }
 
@@ -138,7 +140,11 @@ public class AreaRistoratoreController {
             popupAggRist.setScene(new Scene(root));
             popupAggRist.initModality(Modality.APPLICATION_MODAL);
             popupAggRist.showAndWait();
-            caricaRistoranti();
+            //carica solo se ha aggiunto il ristorante
+            PopupAggiungiRistoranteController controller = loader.getController();
+            if(controller.isRistoranteAggiunto()) {
+                caricaRistoranti();
+            }
 
         }catch(Exception e){
             e.printStackTrace();

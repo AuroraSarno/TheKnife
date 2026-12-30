@@ -61,6 +61,9 @@ public class GestoreRistorante{
             valoriParametri.add(stelle);
         }
 
+        //invece di una singola citta consideriamo le citta vicine, quindi prendi la list<integer> dal metodo di gestore citta
+        //getIdCittaVicine, poi utilizzi come stringa dentro .append AND id_citta IN ( e metti dentro tutte le string citta
+        // (chiedi a gemini una mano perchè non ho ben capito come fare)
         if(idCitta != null){
             sql.append(" AND id_citta = ?");
             valoriParametri.add(idCitta);
@@ -204,6 +207,9 @@ public class GestoreRistorante{
         return tipiCucina;
 
     }
+    //public String getNomeRistoranteDaID(int idRistorante){
+    //aggiungi corpo, deve restituire nome del ristorante passato, poi ricordati di aggiungerla sia su theKnifeInterface che theKnifeImpl
+    //}
 
 }
 

@@ -1,8 +1,8 @@
 package controller;
 
+import ServerTK.RMI.TheKnifeInterface;
 import ClientTK.ConnessioneRMI;
 import ClientTK.Sessione;
-import ClientTK.TheKnifeInterface;
 import ServerTK.Modelli.Citta;
 import ServerTK.Modelli.Ristorante;
 import ServerTK.Modelli.Utente;
@@ -12,7 +12,6 @@ import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
-
 import java.io.IOException;
 import java.rmi.RemoteException;
 import java.util.List;
@@ -34,6 +33,7 @@ public class PopupAggiungiRistoranteController {
     private Button btnAggiuntaRistorante, btnChiudi;
     @FXML
     private Label valorePrezzoMedio;
+    private boolean ristoranteAggiunto = false;
 
     @FXML
     private void initialize(){
@@ -72,26 +72,30 @@ public class PopupAggiungiRistoranteController {
 
         //disabilito l'utilizzo della comboBox citta (sarà disponibile dopo aver scelto una nazione)
         boxCitta.setDisable(true);
+
         boxNazione.setOnAction(event -> {
+            boxCitta.getItems().clear();
+            boxCitta.setValue(null);
+            boxCitta.setDisable(true);
             String nazioneSelezionata = boxNazione.getValue();
             if(nazioneSelezionata != null){
-                //svuoto citta in caso la nazione venga cambiata
-                boxCitta.getItems().clear();
                 //riempio la box citta
                 try {
                     List<Citta> listaCitta = theKnife.listaCittaPerNazione(nazioneSelezionata);
-                    if(listaCitta != null){
+                    if(listaCitta != null && !listaCitta.isEmpty()){
                         boxCitta.getItems().addAll(listaCitta);
                         boxCitta.setDisable(false);
                     }
                 }catch (RemoteException e){
+                    erroreCitta.setText("Errore nel caricamento delle città");
+                    erroreCitta.setVisible(true);
                     System.err.println("Errore RMI nel recupero delle città: " + e.getMessage());
                 }
             }
         });
     }
 
-    public void actionChiudi(ActionEvent event) throws IOException {
+    public void actionChiudi(ActionEvent event){
         //recuperiamo il bottone cliccato
         Node bottoneX = (Node) event.getSource();
         //recuperiamo la sua finestra
@@ -100,7 +104,7 @@ public class PopupAggiungiRistoranteController {
         popup.close();
     }
 
-    public void actionAggiungi(ActionEvent event) throws IOException{
+    public void actionAggiungi(ActionEvent event){
         //rendo invisibili tutti gli errori, se qualcosa era rimasto da un metodo precedente lo spengo
         erroreNome.setVisible(false);
         erroreNazione.setVisible(false);
@@ -123,7 +127,7 @@ public class PopupAggiungiRistoranteController {
         double dLongitudine=0.0;
         //uso replace per accettare anche i numeri scritti con la virgola
         String latitudine=testoLatitudine.getText().trim().replace(",", ".");
-        String longitutine=testoLongitudine.getText().trim().replace(",",".");
+        String longitudine =testoLongitudine.getText().trim().replace(",",".");
         String tipoCucina=boxTipoCucina.getValue();
         int prezzo=(int)prezzoMedio.getValue();
         //controllo uno dei 2 bottono sia selezionato per prenotazioni e delivery
@@ -167,13 +171,13 @@ public class PopupAggiungiRistoranteController {
                 aggiungo=false;
             }
         }
-        if(longitutine.isEmpty()){
+        if(longitudine.isEmpty()){
             erroreLongitudine.setText("Il campo non può essere vuoto");
             erroreLongitudine.setVisible(true);
             aggiungo=false;
         }else{
             try{
-                dLongitudine= Double.parseDouble(longitutine);
+                dLongitudine= Double.parseDouble(longitudine);
                 if(dLongitudine <-180.0 || dLongitudine>180.0){
                     erroreLongitudine.setText("Formato non valido, immettere un numero compreso tra -180.0 e 180.0");
                     erroreLongitudine.setVisible(true);
@@ -208,20 +212,26 @@ public class PopupAggiungiRistoranteController {
         //se tutto andato bene aggiungo ristorante
         if(aggiungo){
             Utente ristoratore=Sessione.getInstance().getUtenteLoggato();
+            if(ristoratore == null || ristoratore.getRuolo() != Utente.Ruolo.RISTORATORE){
+                erroreAggiunta.setText("Sessione non valida, effettua nuovamente il login");
+                erroreAggiunta.setVisible(true);
+                return;
+            }
             Ristorante ristorante=new Ristorante(0, nome,indirizzo,dLatitudine,dLongitudine,prezzo,delivery,prenotazione,tipoCucina,null,ristoratore.getUsername(), citta.getId());
             try {
                 TheKnifeInterface theKnife = ConnessioneRMI.getServer();
                 boolean inserito = theKnife.aggiungiRistorante(ristorante);
                 if (inserito) {
+                    this.ristoranteAggiunto = true;
                     //chiudiamo popup se tutto è andato bene
                     Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-                    stage.close();
                     //mostriamo mini-popup di conferma
                     Alert conferma = new Alert(Alert.AlertType.INFORMATION);
                     conferma.setTitle("Operazione completata");
                     conferma.setHeaderText(null);
                     conferma.setContentText("Ristorante " + nome + " aggiunto con successo!");
                     conferma.showAndWait();
+                    stage.close();
                 } else {
                     erroreAggiunta.setText("Qualcosa è andato storto, riprovare");
                     erroreAggiunta.setVisible(true);
@@ -231,6 +241,11 @@ public class PopupAggiungiRistoranteController {
                 erroreAggiunta.setVisible(true);
             }
         }
+    }
+
+    //metodo per evitare di ricaricare i ristoranti nell'area ristoratore se non abbiamo aggiunto il ristorante
+    public boolean isRistoranteAggiunto(){
+        return ristoranteAggiunto;
     }
 
 

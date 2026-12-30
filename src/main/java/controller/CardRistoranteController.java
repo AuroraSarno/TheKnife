@@ -1,7 +1,7 @@
 package controller;
 
+import ServerTK.RMI.TheKnifeInterface;
 import ClientTK.ConnessioneRMI;
-import ClientTK.TheKnifeInterface;
 import ClientTK.Sessione;
 import ServerTK.Modelli.Ristorante;
 import ServerTK.Modelli.Utente;
@@ -32,29 +32,35 @@ public class CardRistoranteController {
 
     private Ristorante ristoranteCorrente;
     private boolean isPreferito;
+    private Runnable onPreferitoCambiato;
 
 
     public void impostaDatiRistorante(Ristorante r){
-        this.ristoranteCorrente = r;
-        lblNome.setText(r.getNome());
-
+        if(r==null) return;
         Utente utente = Sessione.getInstance().getUtenteLoggato();
-
+        boolean preferito = (utente != null && utente.getRuolo()== Utente.Ruolo.CLIENTE) && checkPreferito(utente, r);
+       impostaDatiRistorante(r,preferito, null);
+    }
+    //overload per evitare chiamate RMI ripetute se il chiamante sa già se è preferito
+    public void impostaDatiRistorante(Ristorante r, boolean preferito, Runnable onPreferitoCambiato){
+        if(r == null) return;
+        this.ristoranteCorrente =r;
+        this.onPreferitoCambiato = onPreferitoCambiato;
+        lblNome.setText(r.getNome());
+        Utente utente = Sessione.getInstance().getUtenteLoggato();
         if(utente == null || utente.getRuolo() == Utente.Ruolo.RISTORATORE){
             btnPreferito.setVisible(false);
             btnPreferito.setManaged(false);
             btnPreferito.setDisable(true);
             return;
         }
-
         btnPreferito.setVisible(true);
         btnPreferito.setManaged(true);
         btnPreferito.setDisable(false);
 
-        this.isPreferito = checkPreferito(utente, r);
+        this.isPreferito = preferito;
         aggiornaIconaCuore();
     }
-
     private boolean checkPreferito(Utente u, Ristorante r){
 
         TheKnifeInterface theKnife = ConnessioneRMI.getServer();
@@ -89,6 +95,7 @@ public class CardRistoranteController {
         }
     }
 
+    //invece di stampare e basta i catch meglio mostrare errore con un alert, crea a parte un metodo mostra errore che apre un alert
     @FXML
     private void togglePreferito(MouseEvent evento){
         evento.consume();
@@ -125,14 +132,17 @@ public class CardRistoranteController {
         if(operazioneRiuscita){
             isPreferito = !isPreferito;
             aggiornaIconaCuore();
+            //modifica la schermata preferito se l'evento arriva da lì
+            if(onPreferitoCambiato != null) onPreferitoCambiato.run();
         }
     }
 
 
 
     public void apriDettaglioRistorante() throws IOException {
+        //stampa non necessaria se non per debug
         System.out.println("Ho cliccato ristorante" + this.ristoranteCorrente.getNome());
-
+        //aggiungere controllo su this.ristoranteCorrente non null, poi mettere tutto blocco sotto in un try-catch Exception e
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/graficaFXML/ristoratore/DettaglioRistorante.fxml"));
         // CARICO la grafica (questo crea la tua VBox, Label, ecc.)
         Parent root = loader.load();

@@ -14,9 +14,6 @@ import java.util.Optional;
 
 public class PopupDatiController {
 
-    public void Annulla(ActionEvent actionEvent) {
-    }
-
     public record DatiModificati(String nome, String cognome, String nuovaPassword, String citta) {
     }
 
@@ -24,19 +21,14 @@ public class PopupDatiController {
 
     @FXML
     private TextField nomeField;
-
     @FXML
     private TextField cognomeField;
-
     @FXML
     private ComboBox<String> cittaField;
-
     @FXML
     private PasswordField passwordField;
-
     @FXML
     private PasswordField confermaPasswordField;
-
     @FXML
     private Label erroreLabel;
 

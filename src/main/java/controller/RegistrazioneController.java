@@ -135,6 +135,8 @@ public class RegistrazioneController {
             return;
         }
 
+        //aggiunta controlli su data di nascita non deve essere futura
+
             //nessun ruolo selezionato
 
         if(selezionato == null){
@@ -180,6 +182,7 @@ public class RegistrazioneController {
                 handleLogin(event);
             } else {
                 // ERRORE GENERICO
+                //modifica errore generico, renderlo più chiaro: username già in uso o database non raggiungibile
                 Alert alert = new Alert(Alert.AlertType.ERROR);
                 alert.setTitle("Errore");
                 alert.setHeaderText("Registrazione fallita");

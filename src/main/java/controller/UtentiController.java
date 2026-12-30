@@ -1,15 +1,17 @@
 package controller;
 
+import ServerTK.RMI.TheKnifeInterface;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.function.Consumer;
 import ClientTK.ConnessioneRMI;
 import ClientTK.Sessione;
-import ClientTK.TheKnifeInterface;
 import ServerTK.Modelli.Citta;
 import ServerTK.Modelli.Ristorante;
 import ServerTK.Modelli.Utente;
+import eccezioni.ListaVuotaException;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
@@ -18,15 +20,10 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.CheckBox;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.ListView;
-import javafx.scene.control.TextField;
-import javafx.scene.control.TitledPane;
+import javafx.scene.control.*;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.TilePane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -34,33 +31,55 @@ import javafx.util.Duration;
 import javafx.event.ActionEvent;
 
 public class UtentiController {
-
+    @FXML
+    private Label lblMessaggioGriglia;
     // Blocchi che cambiano in base all'utente
-    @FXML private VBox boxCliente;   // Recensioni / Preferiti / Dati
-    @FXML private HBox boxGuest;     // Login / Accedi
+    @FXML
+    private VBox boxCliente;   // Recensioni / Preferiti / Dati
+    @FXML
+    private HBox boxGuest;     // Login / Accedi
 
     // Pulsanti
-    @FXML private Button btnRecensioni;
-    @FXML private Button btnPreferiti;
-    @FXML private Button btnDati;
-    @FXML private Button btnLogin;
-    @FXML private Button btnAccedi;
+    @FXML
+    private Button btnRecensioni;
+    @FXML
+    private Button btnPreferiti;
+    @FXML
+    private Button btnDati;
+    @FXML
+    private Button btnLogin;
+    @FXML
+    private Button btnRegistrazione;
 
     // Ricerca e filtri
-    @FXML private ImageView imgSfondo;
-    @FXML private TextField txtRicerca;
-    @FXML private TitledPane paneFiltri;
-    @FXML private ComboBox<String> cmbCucina;
-    @FXML private ComboBox<String> cmbNazione;
-    @FXML private TextField txtPrezzoMin;
-    @FXML private TextField txtPrezzoMax;
-    @FXML private CheckBox chkDelivery;
-    @FXML private CheckBox chkPrenotazione;
-    @FXML private ComboBox<String> cmbStelle;
-    @FXML private ComboBox<Citta> cmbCitta;
-    @FXML private ListView<Ristorante> listaRistoranti;
+    @FXML
+    private ImageView imgSfondo;
+    @FXML
+    private TextField txtRicerca;
+    @FXML
+    private TitledPane paneFiltri;
+    @FXML
+    private ComboBox<String> cmbCucina;
+    @FXML
+    private ComboBox<String> cmbNazione;
+    @FXML
+    private TextField txtPrezzoMin;
+    @FXML
+    private TextField txtPrezzoMax;
+    @FXML
+    private CheckBox chkDelivery;
+    @FXML
+    private CheckBox chkPrenotazione;
+    @FXML
+    private ComboBox<String> cmbStelle;
+    @FXML
+    private ComboBox<Citta> cmbCitta;
+    @FXML
+    private TilePane grigliaRistoranti;
 
-    /** Aspetta 300 ms dall'ultima modifica prima di interrogare il database */
+    /**
+     * Aspetta 300 ms dall'ultima modifica prima di interrogare il database
+     */
     private final PauseTransition ritardoRicerca = new PauseTransition(Duration.millis(300));
 
     // INIZIALIZZAZIONE
@@ -68,7 +87,7 @@ public class UtentiController {
     @FXML
     public void initialize() {
         Utente utenteLoggato = Sessione.getInstance().getUtenteLoggato();
-        setModalita(utenteLoggato!=null);
+        setModalita(utenteLoggato != null);
 
 
         cmbStelle.setItems(FXCollections.observableArrayList("TUTTE", "1", "2", "3", "4", "5"));
@@ -82,12 +101,11 @@ public class UtentiController {
         txtPrezzoMax.textProperty().addListener((o, a, b) -> ritardoRicerca.playFromStart());
         cmbCucina.valueProperty().addListener((o, a, b) -> ritardoRicerca.playFromStart());
         cmbStelle.valueProperty().addListener((o, a, b) -> ritardoRicerca.playFromStart());
-        cmbCitta.getEditor().textProperty().addListener((o, a, b) -> ritardoRicerca.playFromStart());
+        cmbCitta.valueProperty().addListener((o, a, b) -> ritardoRicerca.playFromStart());
         chkDelivery.selectedProperty().addListener((o, a, b) -> ritardoRicerca.playFromStart());
         chkPrenotazione.selectedProperty().addListener((o, a, b) -> ritardoRicerca.playFromStart());
 
         caricaFiltri();
-        cerca();
     }
 
 
@@ -119,39 +137,62 @@ public class UtentiController {
             cmbCucina.getSelectionModel().selectFirst();
         });
 
+        // Il box città parte disabilitato finché non scelgo una nazione
+        cmbCitta.setDisable(true);
+
         // Nazioni per il boxNazione
         inBackground(() -> theKnife.listaNazione(), nazioni -> {
             cmbNazione.getItems().clear();
             if (nazioni != null) {
                 cmbNazione.getItems().addAll(nazioni);
             }
+            //se guest preseleziono
+            String nazioneIniziale = Sessione.getInstance().getNazioneGuest();
+            Citta cittaIniziale = Sessione.getInstance().getLuogoGuest();
+            if(nazioneIniziale!=null && cittaIniziale!=null&&cmbNazione.getItems().contains(nazioneIniziale)){
+                cmbNazione.setValue(nazioneIniziale);
+                caricaCitta(nazioneIniziale, cittaIniziale);
+            }
+            cmbNazione.setOnAction(event -> caricaCitta(cmbNazione.getValue(), null));
         });
 
-        // Il box città parte disabilitato finché non scelgo una nazione
+    }
+
+    private void caricaCitta(String nazioneSelezionata, Citta cittaDaSelezionare){
+        cmbCitta.getItems().clear();
+        cmbCitta.setValue(null);
         cmbCitta.setDisable(true);
 
-        // Quando scelgo una nazione, carico le città relative
-        cmbNazione.setOnAction(event -> {
-            String nazioneSelezionata = cmbNazione.getValue();
-            if (nazioneSelezionata != null) {
-                TheKnifeInterface theKnifeInside = ConnessioneRMI.getServer();
-                inBackground(() -> theKnifeInside.listaCittaPerNazione(nazioneSelezionata), listaCitta -> {
-                    cmbCitta.getItems().clear();
-                    if (listaCitta != null) {
-                        cmbCitta.getItems().addAll(listaCitta);
-                        cmbCitta.setDisable(false);
-                    } else {
-                        cmbCitta.setDisable(true);
+        if(nazioneSelezionata == null){
+            ritardoRicerca.playFromStart();
+            return;
+        }
+
+        TheKnifeInterface theKnife = ConnessioneRMI.getServer();
+        inBackground(() -> theKnife.listaCittaPerNazione(nazioneSelezionata), listaCitta -> {
+            if (!nazioneSelezionata.equals(cmbNazione.getValue())) return;
+
+            if (listaCitta != null && !listaCitta.isEmpty()) {
+                cmbCitta.getItems().addAll(listaCitta);
+                cmbCitta.setDisable(false);
+
+                if (cittaDaSelezionare != null) {
+                    for (Citta c : listaCitta) {
+                        if (c.getId() == cittaDaSelezionare.getId()) {
+                            cmbCitta.setValue(c);
+                            break;
+                        }
                     }
-                });
-            } else {
-                cmbCitta.getItems().clear();
-                cmbCitta.setDisable(true);
+                }
             }
         });
     }
 
     private void cerca() {
+        Citta citta = cmbCitta.getValue();
+        //il luogo deve essere obbligatorio, quindi prima di tutto controlla che la città sia selezionata: prendi valore citta, vedi se null,
+        // se null fai grigliaRistoranti.getChildren.clear() per eliminare eventuali ristoranti, poi metti setVisible e setManaged true della lblMessaggioGriglia e poi return
+        //se passi l'if metto setVisible e managed a false della griglia
         TheKnifeInterface theKnife = ConnessioneRMI.getServer();
 
         // nome ristorante
@@ -186,33 +227,45 @@ public class UtentiController {
         }
 
         // città
-        Citta citta = cmbCitta.getValue();
         final Integer idCittaFiltro = (citta != null) ? citta.getId() : null;
 
-        // chiamata RMI in background
-        inBackground(
-                () -> theKnife.cercaRistoranti(
-                        testoFiltro,
-                        cucinaFiltro,
-                        min,
-                        max,
-                        delivery,
-                        prenotazione,
-                        stelleFiltro,
-                        idCittaFiltro
-                ),
-                (List<Ristorante> risultati) ->
-                        listaRistoranti.setItems(FXCollections.observableArrayList(
-                                risultati != null ? risultati : List.of()
-                        ))
-        );
-    }
+        Utente utenteLoggato = Sessione.getInstance().getUtenteLoggato();
+        final List<Integer> idPreferiti = new ArrayList<>();
+        inBackground(() -> {
+            if (utenteLoggato != null && utenteLoggato.getRuolo() == Utente.Ruolo.CLIENTE) {
+                try {
+                    List<Ristorante> preferiti = theKnife.visualizzaPreferiti(utenteLoggato);
+                    if (preferiti != null) {
+                        for (Ristorante p : preferiti) {
+                            idPreferiti.add(p.getId_ristorante());
+                        }
+                    }
+                } catch (ListaVuotaException e) {
+                    //ignoriamo in caso non ci siano risultati
+                }
+            }
+            return theKnife.cercaRistoranti(
+                    testoFiltro,
+                    cucinaFiltro,
+                    min,
+                    max,
+                    delivery,
+                    prenotazione,
+                    stelleFiltro,
+                    idCittaFiltro
+            );
 
+        }, risultato -> {
+           stampaGrigliaRistoranti(risultato != null? risultato:List.of(), idPreferiti);
+        });
+    }
     private String filtroCombo(String valore) {
         return (valore == null || valore.equals("Tutte")) ? null : valore;
     }
 
-    /** Numero valido oppure null (campo vuoto o non numerico = nessun filtro). */
+    /**
+     * Numero valido oppure null (campo vuoto o non numerico = nessun filtro).
+     */
     private Double leggiPrezzo(TextField campo) {
         String t = campo.getText();
         if (t == null || t.isBlank()) {
@@ -225,29 +278,51 @@ public class UtentiController {
         }
     }
 
-    //GUEST: LOGIN / ACCEDI
+    private void stampaGrigliaRistoranti(List<Ristorante> ristoranti, List<Integer> idPreferiti) {
+        grigliaRistoranti.getChildren().clear();
+        for (Ristorante r : ristoranti) {
+            try {
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("/graficaFXML/ristoratore/CardRistorante.fxml"));
+                VBox card = loader.load();
+                CardRistoranteController controllerCard = loader.getController();
+                controllerCard.impostaDatiRistorante(r, idPreferiti.contains(r.getId_ristorante()), null);
+                grigliaRistoranti.getChildren().add(card);
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+    }
 
+    //GUEST: LOGIN / ACCEDI
+    @FXML
     private void onLogin(ActionEvent event) throws IOException {
         cambiaSchermata("/graficaFXML/autenticazione/Login.fxml");
     }
-
-    private void onAccedi(ActionEvent event) throws IOException {
-        cambiaSchermata("/graficaFXML/autenticazione/Benvenuto.fxml");
+    @FXML
+    private void onRegistrazione(ActionEvent event) throws IOException {
+        cambiaSchermata("/graficaFXML/autenticazione/Registrazione.fxml");
     }
 
     // CLIENTE: POPUP
-
+    @FXML
     private void onRecensioni(ActionEvent event) throws IOException {
         apriPopup("/graficaFXML/popup/Recensioni.fxml", "Le tue recensioni");
     }
-
+    @FXML
     private void onPreferiti(ActionEvent event) throws IOException {
         apriPopup("/graficaFXML/popup/Preferiti.fxml", "I tuoi preferiti");
     }
-
-    private void onDati(ActionEvent event) throws IOException {
-        apriPopup("/graficaFXML/popup/PopupDati.fxml", "I tuoi dati");
+    @FXML
+    private void onLogout(ActionEvent event) throws IOException {
+        Sessione.getInstance().logout();
+        cambiaSchermata("/graficaFXML/autenticazione/Benvenuto.fxml");
     }
+
+    //aggiungere metodo per reset filtri,già collegato con schermata
+    //@FXML
+    //private void onResetFiltri(){
+    //aggiungere corpo
+    //}
 
     // UTILITY
 

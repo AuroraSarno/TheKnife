@@ -1,4 +1,5 @@
 package ClientTK;
+import ServerTK.RMI.TheKnifeInterface;
 
 public class ConnessioneRMI {
     private static TheKnifeInterface oggettoRemoto;
@@ -6,6 +7,10 @@ public class ConnessioneRMI {
         oggettoRemoto = stub;
     }
     public static TheKnifeInterface getServer() {
+
+        if(oggettoRemoto == null){
+            throw new IllegalStateException("Connessione RMI non inizializzata: avvia l'app da ClientTK");
+        }
         return oggettoRemoto;
     }
 }

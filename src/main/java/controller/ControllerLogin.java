@@ -1,7 +1,6 @@
 package controller;
 import ClientTK.ConnessioneRMI;
 import ClientTK.Sessione;
-import ClientTK.TheKnifeInterface;
 import ServerTK.Modelli.Utente;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -13,6 +12,7 @@ import javafx.scene.control.*;
 import javafx.scene.image.*;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
+import ServerTK.RMI.TheKnifeInterface;
 
 import java.io.IOException;
 
@@ -64,21 +64,21 @@ public class ControllerLogin {
             }
         });
     }
-
     private void cambiaScena(ActionEvent event, String percorsoFXML) throws IOException{
         Parent root= FXMLLoader.load(getClass().getResource(percorsoFXML));
         Stage currentStage=(Stage)((Node)event.getSource()).getScene().getWindow();
-        Scene scene=new Scene(root, currentStage.getWidth(), currentStage.getHeight());
-        currentStage.setScene(scene);
-        currentStage.show();
+        currentStage.getScene().setRoot(root);
     }
 
+    @FXML
     public void actionIndietro(ActionEvent event) throws IOException {
         String percorsoFXML = "/graficaFXML/autenticazione/Benvenuto.fxml";
         cambiaScena(event,percorsoFXML);
     }
-
+    @FXML
     public void actionLogin(ActionEvent event) throws IOException {
+        erroreUsername.setVisible(false);
+        errorePassword.setVisible(false);
         String username = campoUsername.getText();
         String password = campoInChiaro.getText();
         if(username.isEmpty() || password.isEmpty()){
@@ -91,27 +91,31 @@ public class ControllerLogin {
                 errorePassword.setVisible(true);
             }
             return;
-        }else{
-            TheKnifeInterface theKnife= ConnessioneRMI.getServer();
+        }
+        try{
+            TheKnifeInterface theKnife=ConnessioneRMI.getServer();
             Utente loggato= theKnife.login(username,password);
             if(loggato==null){
                 errorePassword.setText("Username o password errati, riprovare");
                 erroreUsername.setText("Username o password errati, riprovare");
                 erroreUsername.setVisible(true);
                 errorePassword.setVisible(true);
-            }else{
-                Sessione.getInstance().setUtenteLoggato(loggato);
-                if(loggato.getRuolo()== Utente.Ruolo.CLIENTE){
-                   String percorsoFXML = "/graficaFXML/ricerca/Ricerca.fxml";
-                   cambiaScena(event, percorsoFXML);
-               }else{
-                   String percorsoFXML = "/graficaFXML/ristoratore/AreaRistoratore.fxml";
-                   cambiaScena(event, percorsoFXML);
-               }
+                return;
             }
+            Sessione.getInstance().setUtenteLoggato(loggato);
+            String percorsoFXML = (loggato.getRuolo() == Utente.Ruolo.CLIENTE)? "/graficaFXML/ricerca/Utenti.fxml":"/graficaFXML/ristoratore/AreaRistorante.fxml";
+            cambiaScena(event, percorsoFXML);
+        }catch (Exception e){
+            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.initOwner(stage);
+            alert.setTitle("Errore di connessione");
+            alert.setHeaderText("Impossibile effettuare il login");
+            alert.setContentText("Controlla che il server sia attivo.");
+            alert.showAndWait();
         }
     }
-
+    @FXML
     public void actionLinkRegistrazione(ActionEvent event) throws IOException{
         String percorsoFXML = "/graficaFXML/autenticazione/Registrazione.fxml";
         cambiaScena(event, percorsoFXML);
