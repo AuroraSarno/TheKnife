@@ -52,6 +52,17 @@ public class RegistrazioneController {
     @FXML
     private Button btnRegistrati;
 
+    @FXML
+    private void initialize() {
+        dateBirthday.setDayCellFactory(picker -> new DateCell() {
+            @Override
+            public void updateItem(LocalDate date, boolean empty) {
+                super.updateItem(date, empty);
+                setDisable(empty || date.isAfter(LocalDate.now()));
+            }
+        });
+    }
+
     //Metodi per bottoni
 
     @FXML
@@ -135,7 +146,15 @@ public class RegistrazioneController {
             return;
         }
 
-        //aggiunta controlli su data di nascita non deve essere futura
+        // Controllo data di nascita non futura
+        if (dataNascita != null && dataNascita.isAfter(LocalDate.now())) {
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Data non valida");
+            alert.setHeaderText("Attenzione!");
+            alert.setContentText("La data di nascita non può essere nel futuro!");
+            alert.showAndWait();
+            return;
+        }
 
             //nessun ruolo selezionato
 
