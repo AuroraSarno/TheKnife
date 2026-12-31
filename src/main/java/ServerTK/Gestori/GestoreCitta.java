@@ -1,19 +1,25 @@
+/*
+Autori: Greta Giorgietti (761628, VA), Matteo Mongelli (760960, VA), Simone Malacrida (760997, VA), Aurora Sarno (763021, VA)
+ */
 package ServerTK.Gestori;
 
 import ServerTK.Modelli.Citta;
-
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * gestisce la logica delle città interfacciandosi con il database
+ * Gestisce la logica della tabella città interfacciandosi con il database.
  *
  * @author Matteo Mongelli 760960 Varese
  * @author Aurora Sarno 763021 VA
  */
 public class GestoreCitta {
-
+    /**
+     * Restituisce la lista delle città presenti nel database, tramite query, a partire da una nazione data.
+     * @param nazione La nazione che filtra le città da restituire
+     * @return La lista contenente tutte le città appartenenti alla nazione <code>nazione</code>
+     */
     public List<Citta> listaCittaPerNazione(String nazione) {
         List<Citta> citta = new ArrayList<>();
         String query = "SELECT * FROM citta WHERE nazione=? ORDER BY nome";
@@ -31,7 +37,10 @@ public class GestoreCitta {
             return null;
         }
     }
-
+    /**
+     * Restituisce una lista contenente tutte le nazioni distinte all'interno della tabella <code>citta</code>.
+     * @return La lista delle nazioni distinte
+     */
     public List<String> listaNazione() {
         List<String> nazioni = new ArrayList<>();
         String query = "SELECT DISTINCT nazione FROM citta ORDER BY nazione";
@@ -46,7 +55,6 @@ public class GestoreCitta {
         }
         return nazioni;
     }
-
     /**
      * metodo utility che calcola la distanza tra due punti geografici usando la formula di Haversine
      */
@@ -73,10 +81,17 @@ public class GestoreCitta {
         // conversione in Km della distanza
         return RAGGIO_TERRA_KM * c;
     }
-
-    //metodo per restituire al client le citta vicine a una data
+    /**
+     * Restituisce una lista contenente gli id delle città considerate vicine a una città di riferimento data.
+     * <p>Utilizza il metodo del calcolo della distanza, basato sulla formula di Haversine, per individuare le città a
+     * una distanza minore o uguale di 50km (inclusa la città di riferimento stessa)</p>
+     * @param idCittaRiferimento L'identificativo della città di riferimento
+     * @return La lista contenente gli id delle città vicine (incluso <code>idCittaRiferimento</code>), oppure una lista vuota
+     * se la città non esiste o ha coordinate <code>NULL</code>
+     * @throws SQLException se si verifica un errore durante la connessione al database o nell'esecuzione e lettura delle
+     * query sulla tabella <code>citta</code>
+     */
     public List<Integer> getIdCittaVicine(int idCittaRiferimento) throws SQLException {
-        //per scelta progettuale, le citta sono considerate vicine a 50km di distanza
         double raggioKm=50;
         List<Integer> idVicine = new ArrayList<>();
         double latRef;
@@ -116,6 +131,11 @@ public class GestoreCitta {
         return idVicine;
     }
 
+    /**
+     * Metodo di utility per restituire il nome di una città a partire dal suo id.
+     * @param id L'id della città di cui cercare il nome
+     * @return Il nome della città richiesta
+     */
     public String getNomeCittaDaID(int id){
         String sql = "SELECT nome FROM Citta WHERE id_citta = ?";
         String nomeCitta = "";
