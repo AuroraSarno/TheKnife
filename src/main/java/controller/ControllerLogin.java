@@ -103,7 +103,7 @@ public class ControllerLogin {
                 return;
             }
             Sessione.getInstance().setUtenteLoggato(loggato);
-            String percorsoFXML = (loggato.getRuolo() == Utente.Ruolo.CLIENTE)? "/graficaFXML/ricerca/Utenti.fxml":"/graficaFXML/ristoratore/AreaRistorante.fxml";
+            String percorsoFXML = (loggato.getRuolo() == Utente.Ruolo.CLIENTE)? "/graficaFXML/ricerca/Utenti.fxml":"/graficaFXML/ristoratore/AreaRistoratore.fxml";
             cambiaScena(event, percorsoFXML);
         }catch (Exception e){
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
@@ -113,6 +113,7 @@ public class ControllerLogin {
             alert.setHeaderText("Impossibile effettuare il login");
             alert.setContentText("Controlla che il server sia attivo.");
             alert.showAndWait();
+            e.printStackTrace();
         }
     }
     @FXML

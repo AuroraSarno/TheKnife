@@ -40,25 +40,29 @@ public class GestoreUtenti {
     }
 
     public Utente login(String username, String password) {
+        if(username == null || username.isBlank() || password == null){
+            return null;
+        }
         String query= "SELECT * FROM Utenti WHERE username = ?";
         try(Connection connection= ConnessioneDatabase.getConnection();
-            PreparedStatement statement= connection.prepareStatement(query);
-            ResultSet resultSet= statement.executeQuery();){
+            PreparedStatement statement= connection.prepareStatement(query);){
             statement.setString(1,username);
-            if(resultSet.next()){
-                String hashSalvato = resultSet.getString("password");
-                if(password != null && hashSalvato!=null && BCrypt.checkpw(password, hashSalvato)){
-                    java.sql.Date dataSQL = resultSet.getDate("data_nascita");
-                    Date dataNascita = (dataSQL != null) ? new Date(dataSQL.getTime()):null;
-                    return new Utente(resultSet.getString("username"),
-                            null,
-                            resultSet.getString("nome"),
-                            resultSet.getString("cognome"),
-                            resultSet.getString("domicilio"),
-                            dataNascita,
-                            Ruolo.valueOf(resultSet.getString("ruolo")));
+            try(ResultSet resultSet= statement.executeQuery();) {
+                if (resultSet.next()) {
+                    String hashSalvato = resultSet.getString("password");
+                    if (password != null && hashSalvato != null && BCrypt.checkpw(password, hashSalvato)) {
+                        java.sql.Date dataSQL = resultSet.getDate("data_nascita");
+                        Date dataNascita = (dataSQL != null) ? new Date(dataSQL.getTime()) : null;
+                        return new Utente(resultSet.getString("username"),
+                                null,
+                                resultSet.getString("nome"),
+                                resultSet.getString("cognome"),
+                                resultSet.getString("domicilio"),
+                                dataNascita,
+                                Ruolo.valueOf(resultSet.getString("ruolo")));
+                    }
                 }
-            }else {return null;}
+            }
         } catch (SQLException e) {
             System.err.println(e.getMessage());
         }
