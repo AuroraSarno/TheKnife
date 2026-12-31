@@ -1,7 +1,9 @@
+/*
+Autori: Greta Giorgietti (761628, VA), Matteo Mongelli (760960, VA), Simone Malacrida (760997, VA), Aurora Sarno (763021, VA)
+ */
 package ServerTK.RMI;
 
 import ServerTK.Gestori.*;
-
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
@@ -9,8 +11,16 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.Scanner;
 
+/**
+ * Gestisce l'avvio del server RMI <code>TheKnife</code> e la verifica iniziale della connessione database.
+ * @author Aurora Sarno
+ */
 public class ServerTK {
-    //metodo per avviare il server
+    /**
+     * Richiede le credenziali del database per avviare la connessione (massimo di 3 tentativi per inserire le credenziali corrette),
+     * inizializza i gestori e avvia il registro RMI sulla porta 8888 registrando il servizio <code>TheKnife</code>
+     * @param args argomenti passati da riga di comando (non utilizzati)
+     */
     public static void main(String [] args) {
         //prima di avviare il server cerchiamo di connetterci al database, così da verificare le credenziali
         Scanner scanner=new Scanner(System.in);
