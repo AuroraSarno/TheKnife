@@ -60,12 +60,12 @@ public class PopolamentoDatabase {
 
             while ((riga = br.readLine()) != null) {
                 if (riga.isBlank()) continue;
-                String[] campi = riga.split(",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)", -1);
+                String[] campi = riga.split(";(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)", -1);
 
                 String nome = campi[0].replace("\"", "").trim();
-                String indirizzo = campi[1].replace("\"", "").trim();
+                String nomeNazione = campi[1].replace("\"", "").trim();
                 String nomeCitta = campi[2].replace("\"", "").trim();
-                String nomeNazione = campi[3].replace("\"", "").trim();
+                String indirizzo = campi[3].replace("\"", "").trim();
                 double latitudine = Double.parseDouble(campi[4].replace("\"", "").trim().replace(",", "."));
                 double longitudine = Double.parseDouble(campi[5].replace("\"", "").trim().replace(",", "."));
                 int prezzoMedio = Integer.parseInt(campi[6].replace("\"", "").trim());
@@ -121,7 +121,8 @@ public class PopolamentoDatabase {
 
             while ((riga = br.readLine()) != null) {
                 if (riga.isBlank()) continue;
-                String[] campi = riga.split(",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)", -1);
+                //considero solo i ; separatori e ignoro tutti gli altri
+                String[] campi = riga.split(";(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)", -1);
 
                 String nomeCitta = campi[0].replace("\"", "").trim();
                 double latitudine = Double.parseDouble(campi[1].replace("\"", "").trim());
