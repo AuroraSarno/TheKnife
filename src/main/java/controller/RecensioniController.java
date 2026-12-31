@@ -1,3 +1,6 @@
+/**
+ * Greta Giorgetti (761628, VA)
+ */
 package controller;
 
 import ServerTK.RMI.TheKnifeInterface;
@@ -46,7 +49,12 @@ public class RecensioniController {
         recensioniCorrenti.clear();
 
         Utente utenteLoggato = Sessione.getInstance().getUtenteLoggato();
-        //aggiunta controlli se utente è null o se non è cliente chiami aggiorna lista e return
+
+        if(utenteLoggato == null || utenteLoggato.getRuolo() != Utente.Ruolo.CLIENTE){
+            aggiornaVista();
+            return;
+        }
+
         try {
             TheKnifeInterface theKnife = ConnessioneRMI.getServer();
             List<Recensione> recensioni = theKnife.visualizzaRecensioniperUtente(utenteLoggato);
@@ -104,12 +112,14 @@ public class RecensioniController {
 
             CardRecensioneController cardController = loader.getController();
             cardController.impostaDatiRecensione(recensione, this::caricaRecensioniDaServer);
-          //  try{
-               // String nomeRist = ConnessioneRMI.getServer().getNomeRistoranteDaID(recensione.getIdRistorante());
-                //poi chiami setNomeRistorante del controller della card e passi nome rist per dare nome del ristorante alle card
-          //  }catch(RemoteException e){
-                //chiami setNomeRistorante passando null
-         //   }
+            try{
+               String nomeRist = ConnessioneRMI.getServer().getNomeRistoranteDaID(recensione.getIdRistorante());
+                cardController.setNomeRistorante(nomeRist);
+
+          }catch(RemoteException e){
+                cardController.setNomeRistorante(null);
+            }
+
             return card;
         } catch (IOException e) {
             e.printStackTrace();

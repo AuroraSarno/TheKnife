@@ -1,3 +1,6 @@
+/**
+ * Greta Giorgetti (761628, VA)
+ */
 package controller;
 
 import ServerTK.RMI.TheKnifeInterface;
@@ -149,7 +152,7 @@ public class UtentiController {
             //se guest preseleziono
             String nazioneIniziale = Sessione.getInstance().getNazioneGuest();
             Citta cittaIniziale = Sessione.getInstance().getLuogoGuest();
-            if(nazioneIniziale!=null && cittaIniziale!=null&&cmbNazione.getItems().contains(nazioneIniziale)){
+            if (nazioneIniziale != null && cittaIniziale != null && cmbNazione.getItems().contains(nazioneIniziale)) {
                 cmbNazione.setValue(nazioneIniziale);
                 caricaCitta(nazioneIniziale, cittaIniziale);
             }
@@ -158,12 +161,12 @@ public class UtentiController {
 
     }
 
-    private void caricaCitta(String nazioneSelezionata, Citta cittaDaSelezionare){
+    private void caricaCitta(String nazioneSelezionata, Citta cittaDaSelezionare) {
         cmbCitta.getItems().clear();
         cmbCitta.setValue(null);
         cmbCitta.setDisable(true);
 
-        if(nazioneSelezionata == null){
+        if (nazioneSelezionata == null) {
             ritardoRicerca.playFromStart();
             return;
         }
@@ -190,10 +193,17 @@ public class UtentiController {
 
     private void cerca() {
         Citta citta = cmbCitta.getValue();
-        //il luogo deve essere obbligatorio, quindi prima di tutto controlla che la città sia selezionata: prendi valore citta, vedi se null,
-        // se null fai grigliaRistoranti.getChildren.clear() per eliminare eventuali ristoranti, poi metti setVisible e setManaged true della lblMessaggioGriglia e poi return
-        //se passi l'if metto setVisible e managed a false della griglia
+
         TheKnifeInterface theKnife = ConnessioneRMI.getServer();
+
+        if (citta == null) {
+            grigliaRistoranti.getChildren().clear();
+            lblMessaggioGriglia.setVisible(true);
+            lblMessaggioGriglia.setManaged(true);
+            return;
+        }
+        lblMessaggioGriglia.setVisible(false);
+        lblMessaggioGriglia.setManaged(false);
 
         // nome ristorante
         String testoGrezzo = txtRicerca.getText();
@@ -256,9 +266,10 @@ public class UtentiController {
             );
 
         }, risultato -> {
-           stampaGrigliaRistoranti(risultato != null? risultato:List.of(), idPreferiti);
+            stampaGrigliaRistoranti(risultato != null ? risultato : List.of(), idPreferiti);
         });
     }
+
     private String filtroCombo(String valore) {
         return (valore == null || valore.equals("Tutte")) ? null : valore;
     }
@@ -298,6 +309,7 @@ public class UtentiController {
     private void onLogin(ActionEvent event) throws IOException {
         cambiaSchermata("/graficaFXML/autenticazione/Login.fxml");
     }
+
     @FXML
     private void onRegistrazione(ActionEvent event) throws IOException {
         cambiaSchermata("/graficaFXML/autenticazione/Registrazione.fxml");
@@ -308,21 +320,43 @@ public class UtentiController {
     private void onRecensioni(ActionEvent event) throws IOException {
         apriPopup("/graficaFXML/popup/Recensioni.fxml", "Le tue recensioni");
     }
+
     @FXML
     private void onPreferiti(ActionEvent event) throws IOException {
         apriPopup("/graficaFXML/popup/Preferiti.fxml", "I tuoi preferiti");
     }
+
     @FXML
     private void onLogout(ActionEvent event) throws IOException {
         Sessione.getInstance().logout();
         cambiaSchermata("/graficaFXML/autenticazione/Benvenuto.fxml");
     }
 
-    //aggiungere metodo per reset filtri,già collegato con schermata
-    //@FXML
-    //private void onResetFiltri(){
-    //aggiungere corpo
-    //}
+    private void resetFiltri() {
+        cmbCucina.getSelectionModel().selectFirst();
+        cmbNazione.getSelectionModel().clearSelection();
+        cmbCitta.getItems().clear();
+        cmbCitta.setDisable(true);
+        txtPrezzoMin.clear();
+        txtPrezzoMax.clear();
+        chkDelivery.setSelected(false);
+        chkPrenotazione.setSelected(false);
+        cmbStelle.getSelectionModel().selectFirst();
+        txtRicerca.clear();
+
+        Citta cittaIniziale = Sessione.getInstance().getLuogoGuest();
+        if (cittaIniziale != null) {
+            caricaCitta(Sessione.getInstance().getNazioneGuest(), cittaIniziale);
+        }
+
+        cerca();
+
+    }
+
+    @FXML
+    private void onResetFiltri(){
+    resetFiltri();
+}
 
     // UTILITY
 

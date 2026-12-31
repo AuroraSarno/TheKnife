@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Spinner?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="500.0" spacing="15.0" style="-fx-background-color: #fffff0;" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="controller.PopupModificaRecensioneController">
+    <children>
+        <Label text="Modifica Recensione" textFill="#618569">
+            <font>
+                <Font name="Georgia" size="22.0" />
+            </font>
+            <VBox.margin>
+                <Insets top="10.0" left="10.0" />
+            </VBox.margin>
+        </Label>
+
+        <Label text="Valutazione (stelle):" textFill="#618569">
+            <font>
+                <Font size="14.0" />
+            </font>
+            <VBox.margin>
+                <Insets left="15.0" />
+            </VBox.margin>
+        </Label>
+
+        <Spinner fx:id="spinnerStelle" prefWidth="100.0">
+            <VBox.margin>
+                <Insets left="15.0" />
+            </VBox.margin>
+        </Spinner>
+
+        <Label text="Testo Recensione:" textFill="#618569">
+            <font>
+                <Font size="14.0" />
+            </font>
+            <VBox.margin>
+                <Insets left="15.0" />
+            </VBox.margin>
+        </Label>
+
+        <TextArea fx:id="testoRecensione" prefHeight="200.0" prefWidth="200.0" wrapText="true">
+            <VBox.margin>
+                <Insets left="15.0" right="15.0" />
+            </VBox.margin>
+        </TextArea>
+
+        <HBox alignment="CENTER_RIGHT" spacing="10.0">
+            <children>
+                <Button mnemonicParsing="false" onAction="#annullaModifica" prefHeight="40.0" prefWidth="100.0" style="-fx-background-color: #d3d3d3; -fx-background-radius: 5;" text="Annulla" textFill="BLACK">
+                    <font>
+                        <Font size="14.0" />
+                    </font>
+                </Button>
+                <Button mnemonicParsing="false" onAction="#salvaModifiche" prefHeight="40.0" prefWidth="100.0" style="-fx-background-color: #618569; -fx-background-radius: 5;" text="Salva" textFill="WHITE">
+                    <font>
+                        <Font size="14.0" />
+                    </font>
+                </Button>
+            </children>
+            <VBox.margin>
+                <Insets right="15.0" bottom="15.0" />
+            </VBox.margin>
+        </HBox>
+    </children>
+    <padding>
+        <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+    </padding>
+</VBox>

@@ -1,3 +1,7 @@
+/**
+ * Greta Giorgetti (761628, VA)
+ */
+
 package ServerTK.Gestori;
 
 import ServerTK.Modelli.Recensione;
@@ -41,10 +45,13 @@ public class GestoreRecensione {
     }
 
     public void modificaRecensione(Recensione rec, String testoMod, int stelleMod, Utente utente) throws IllegalArgumentException {
-        //aggiunta controlli su rec, utente=null, username utente=null
-        //aggiunta controlli su testoMod diverso da null e lunghezza >250
-        //aggiunta controlli su stelleMod tra 0 e 5
-        if (!utente.getUsername().equals(rec.getUsername())) {
+        if (utente == null || utente.getUsername() == null) {
+            throw new IllegalArgumentException("Utente non valido");
+        } else if(testoMod != null && testoMod.length()>250){
+            throw new IllegalArgumentException("Testo recensione troppo lungo");
+        } else if (stelleMod < 1 || stelleMod > 5) {
+            throw new IllegalArgumentException("Valore stelle non valido");
+        } else if (!utente.getUsername().equals(rec.getUsername())) {
             throw new IllegalArgumentException("Utente non autorizzato a modificare questa recensione");
         }
 
@@ -53,7 +60,7 @@ public class GestoreRecensione {
 
         if (!haTesto && !haStelle) {
             return;
-        } // Nulla da modificare
+        }
 
         StringBuilder queryBuilder = new StringBuilder("UPDATE Recensioni SET ");
         if (haTesto) queryBuilder.append("testo = ?");
@@ -77,7 +84,9 @@ public class GestoreRecensione {
             }
 
             if(haStelle){
-                //aggiornaMediaStelle(conn, rec.getIdRistorante());
+
+                aggiornaMediaStelle(conn, rec.getIdRistorante());
+
             }
 
         } catch (SQLException e) {
@@ -86,7 +95,10 @@ public class GestoreRecensione {
     }
 
     public void rispondiRecensione(Recensione rec, String risposta) throws IllegalArgumentException {
-        //aggiunta controlli su rec, risposta = null, risposta empty, risposta lunga > 250
+
+        if (rec == null || risposta == null || risposta.isBlank() || risposta.length() > 250) {
+            throw new IllegalArgumentException("Recensione o risposta non valida");
+        }
         String query = "UPDATE Recensioni SET risposta = ? WHERE id_recensione = ?";
 
         try (Connection conn = ConnessioneDatabase.getConnection();
@@ -106,7 +118,10 @@ public class GestoreRecensione {
     }
 
     public void inserisciRecensione(Ristorante ris, int id_recensione, String testo, int stelle, String username) {
-        //da aggiungere controlli su ris, username, testo e stelle
+        if(ris == null || username == null || testo == null || testo.isBlank() || stelle < 1 || stelle > 5){
+            throw new IllegalArgumentException("Dati recensione non validi");
+        }
+
         String insertQuery = "INSERT INTO Recensioni (testo, stelle, risposta, id_ristorante, username)" +
                 " VALUES (?, ?, ?, ?, ?)";
 
@@ -118,7 +133,8 @@ public class GestoreRecensione {
             pstmt.setInt(4, ris.getId_ristorante());
             pstmt.setString(5, username);
             pstmt.executeUpdate();
-            //aggiornaMediaStelle(conn, rec.getIdRistorante());
+
+            aggiornaMediaStelle(conn, ris.getId_ristorante());
         } catch (SQLException e) {
             System.out.println("Errore nell'inserimento della recensione: " + e.getMessage());
         }
@@ -126,7 +142,13 @@ public class GestoreRecensione {
 
     public void eliminaRecensione(Recensione rec, Utente utente) throws IllegalArgumentException {
         //aggiunta di verifica su rec, utente, username non null
-        //aggiunta di controlli su username utente=username recensione
+        if (rec == null || utente == null  || utente.getUsername() == null) {
+            throw new IllegalArgumentException("Recensione o utente non validi");
+        }
+
+        if (!utente.getUsername().equals(rec.getUsername())) {
+            throw new IllegalArgumentException("Utente non autorizzato a eliminare questa recensione");
+        }
         String query = "DELETE FROM Recensioni WHERE id_recensione = ?";
 
         try (Connection conn = ConnessioneDatabase.getConnection();
@@ -211,10 +233,17 @@ public class GestoreRecensione {
 
         return haLasciato;
     }
+    private void aggiornaMediaStelle(Connection conn, int idRistorante) throws SQLException{
+        String query = "UPDATE Ristoranti SET media_stelle = " +
+                "(SELECT AVG(stelle) FROM Recensioni WHERE id_ristorante = ?) " +
+                "WHERE id_ristorante = ?";
 
-    //private void aggiornaMediaStelle(Connection conn, int idRistorante) throws SQLException{
-    // aggiungere corpo metodo per aggiornare le stelle della tabella ristoranti
-    // }
+        try (PreparedStatement pstmt = conn.prepareStatement(query)) {
+            pstmt.setInt(1, idRistorante);
+            pstmt.setInt(2, idRistorante);
+            pstmt.executeUpdate();
+        }
+     }
 }
 
 
