@@ -11,15 +11,13 @@ import java.util.List;
 
 public interface TheKnifeInterface extends Remote {
 
-
+    //METODI GESTORE RISTORANTE
     public List<Ristorante> cercaRistoranti(String nome, String tipoCucina, Double prezzoMin, Double prezzoMax,
                                             Boolean delivery, Boolean prenotazione, Double stelle, Integer idCitta) throws RemoteException;
-
     public boolean aggiungiRistorante(Ristorante r) throws RemoteException;
-
     public List<Ristorante> getRistoranteDi(String usernameProprietario) throws RemoteException;
-
     public List<String> getTipiCucinaLista() throws RemoteException;
+    public String getNomeRistoranteDaID(int idRistorante) throws RemoteException;
 
 
     public boolean registrazione (String username, String nome, String cognome, String password, String domicilio, Date data, Utente.Ruolo ruolo) throws RemoteException;

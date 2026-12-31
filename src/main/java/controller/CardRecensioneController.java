@@ -1,10 +1,10 @@
 package controller;
 
-import ServerTK.RMI.TheKnifeInterface;
+import ClientTK.Sessione;
 import ClientTK.ConnessioneRMI;
 import ServerTK.Modelli.Recensione;
 import ServerTK.Modelli.Utente;
-import ClientTK.Sessione;
+import ServerTK.RMI.TheKnifeInterface;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -22,7 +22,8 @@ import java.util.Optional;
 
 public class CardRecensioneController {
 
-    //aggiungere lblNomeRistorante, da aggiungere anche nella schermata fxml
+    @FXML
+    private Label lblNomeRistorante;
     @FXML
     private Label lblNomeCliente;
     @FXML
@@ -45,15 +46,29 @@ public class CardRecensioneController {
     private Recensione recensione;
     private Runnable onRecensioniCambiate;
 
-    //public void setNomeRistorante(String nomeRistorante){
-    //aggiungi corpo, controlla se non è null o vuota la stringa e poi setti text della lblNomeRistorante e la rendi visibile
-    //}
+
+    public void setNomeRistorante(String nomeRistorante){
+
+        if(nomeRistorante != null && !nomeRistorante.trim().isEmpty()){
+            lblNomeRistorante.setText(nomeRistorante.trim());
+        }else{
+            lblNomeRistorante.setText("Nome non disponibile");
+        }
+        lblNomeRistorante.setVisible(true);
+        lblNomeRistorante.setManaged(true);
+    }
+
     public void impostaDatiRecensione(Recensione r, Runnable run) {
         this.recensione = r;
         this.onRecensioniCambiate = run;
-        //per la lbl nome cliente se l'utente è guest deve mostrare utente anonimo,
-        // quindi aggiungi un controllo per scegliere se prendere username della recensione o utente anonimo
-        lblNomeCliente.setText(r.getUsername());
+        Utente u = Sessione.getInstance().getUtenteLoggato();
+
+        if(u == null || r.getUsername() == null || r.getUsername().trim().isEmpty()){
+            lblNomeCliente.setText("Utente anonimo");
+        }else{
+            lblNomeCliente.setText(r.getUsername());
+        }
+
         lblTestoRecensione.setText(r.getTesto());
         lblVoto.setText("⭐ " + r.getStelle());
 
@@ -68,7 +83,6 @@ public class CardRecensioneController {
             boxRisposta.setManaged(false);
         }
 
-        Utente u = Sessione.getInstance().getUtenteLoggato();
         boolean isRistoratore = u != null && u.getRuolo() == Utente.Ruolo.RISTORATORE;
         boolean isAutore = u != null && u.getRuolo() == Utente.Ruolo.CLIENTE && u.getUsername() != null && u.getUsername().equals(r.getUsername());
         if(!isRistoratore && isAutore){
@@ -101,7 +115,11 @@ public class CardRecensioneController {
 
     @FXML
     public void apriPopUpRispostaRecensione(){
-        //aggiunta controlli su rec e utenti non null e ruolo ristoratore (gli stessi che hai già messo nel metodo sotto)
+
+        Utente u = Sessione.getInstance().getUtenteLoggato();
+        if(recensione == null || u == null || u.getUsername() == null || u.getRuolo() != Utente.Ruolo.RISTORATORE){
+            return;
+        }
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/graficaFXML/ristoratore/PopupRispostaRecensione.fxml"));
             Parent root = loader.load();
@@ -119,8 +137,8 @@ public class CardRecensioneController {
                 onRecensioniCambiate.run();
             }
         }catch(Exception e){
-            //mostrare un alert per comunicare al cliente tramite mostraErrore
             e.printStackTrace();
+            mostraErrore("Errore", "Errore apertura Popup Risposta Recensione");
         }
 
     }
@@ -144,13 +162,12 @@ public class CardRecensioneController {
             aggRecensione.initModality(Modality.APPLICATION_MODAL);
             aggRecensione.showAndWait();
 
-            //modifica controllo mettendo anche aggiuntaRecensioneController.isSalvata(), se non conclude l'operazione sull'altra pagina non ti serve cambiare
-            if(onRecensioniCambiate != null){
+            if(aggiuntaRecensioneController.isSalvata() && onRecensioniCambiate != null){
                 onRecensioniCambiate.run();
             }
         }catch(Exception e){
-            //anche in questo caso mostra alert all'utente tramite mostraErrore
             e.printStackTrace();
+            mostraErrore("Errore", "Errore apertura Popup Modifica Recensione");
         }
     }
 
@@ -190,7 +207,7 @@ public class CardRecensioneController {
 
     }
 
-    //in caso di problemi con eliminazione recensione non vada a buon fine lo mostro
+    //in caso di problemi con gestione recensione lo mostro
     private void mostraErrore(String titolo, String errore) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.initOwner(lblNomeCliente.getScene().getWindow());

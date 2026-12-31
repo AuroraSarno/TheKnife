@@ -70,7 +70,7 @@
             <Insets bottom="25.0" left="25.0" right="25.0" top="25.0" />
          </padding>
 
-         <!-- Riga 1: Categoria e Stelle -->
+         <!-- Riga 1: Categoria, Stelle e Numero Recensioni -->
          <HBox alignment="CENTER_LEFT">
             <Label fx:id="lblCategoriaPrezzo" style="-fx-text-fill: white;" text="Italiana ~ 20€ a persona">
                <font>
@@ -78,8 +78,10 @@
                </font>
             </Label>
             <Region HBox.hgrow="ALWAYS" />
-            <Label fx:id="lblStelle" style="-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 18px;" text="⭐ 0.0 / 5">
-            </Label>
+            <VBox alignment="CENTER_RIGHT" spacing="2.0">
+               <Label fx:id="lblStelle" style="-fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 18px;" text="⭐ 0.0 / 5" />
+               <Label fx:id="lblNumeroRecensioni" style="-fx-text-fill: #E8F0E9; -fx-font-size: 13px;" text="0 recensioni" />
+            </VBox>
          </HBox>
 
          <!-- Riga 2: Indirizzo -->

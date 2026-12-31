@@ -15,6 +15,9 @@
         <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
     </padding>
 
+    <!-- RIGA 0: Nome Ristorante (visibile solo in area cliente tramite setNomeRistorante) -->
+    <Label fx:id="lblNomeRistorante" managed="false" maxWidth="1.7976931348623157E308" style="-fx-text-fill: #618569; -fx-font-weight: bold; -fx-font-size: 14px;" text="Nome Ristorante" visible="false" wrapText="true" />
+
     <!-- RIGA 1: Autore e Stelle -->
     <HBox alignment="CENTER_LEFT" spacing="15.0">
         <Label id="nomeUtente" fx:id="lblNomeCliente" text="Nome Cliente" textFill="#2d4033">
@@ -66,7 +69,7 @@
         </Button>
 
         <Button id="btnRisposaRecensione" fx:id="btnRispondi" disable="true" managed="false" mnemonicParsing="false" onAction="#apriPopUpRispostaRecensione" style="-fx-background-color: transparent; -fx-border-color: #618569; -fx-border-radius: 20; -fx-text-fill: #618569; -fx-padding: 6 16 6 16;" text="Rispondi" visible="false">
-        <font>
+            <font>
                 <Font name="System Bold" size="14.0" />
             </font>
             <cursor>

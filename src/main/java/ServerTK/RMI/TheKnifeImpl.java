@@ -25,6 +25,7 @@ public class TheKnifeImpl extends UnicastRemoteObject implements TheKnifeInterfa
         this.gestoreUtenti = gestoreUtenti;
     }
 
+    //IMPLEMENTAZIONE METODI GESTORE RISTORANTE
     public List<Ristorante> cercaRistoranti(String nome, String tipoCucina, Double prezzoMin, Double prezzoMax,
                                             Boolean delivery, Boolean prenotazione, Double stelle, Integer idCitta) throws RemoteException{
         return gestoreRistorante.cercaRistoranti(nome, tipoCucina, prezzoMin, prezzoMax, delivery, prenotazione, stelle, idCitta);
@@ -41,6 +42,11 @@ public class TheKnifeImpl extends UnicastRemoteObject implements TheKnifeInterfa
     public List<String> getTipiCucinaLista() throws RemoteException{
         return gestoreRistorante.getTipiCucinaLista();
     }
+
+    public String getNomeRistoranteDaID(int idRistorante) throws RemoteException{
+        return gestoreRistorante.getNomeRistoranteDaID(idRistorante);
+    }
+
 
     public boolean registrazione(String username, String nome, String cognome, String password, String domicilio, Date data, Utente.Ruolo ruolo) throws RemoteException {
         return gestoreUtenti.registrazione(username, nome, cognome, password, domicilio, data, ruolo);

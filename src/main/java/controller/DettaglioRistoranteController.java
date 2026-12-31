@@ -1,11 +1,11 @@
 package controller;
 
-import ServerTK.RMI.TheKnifeInterface;
 import ClientTK.ConnessioneRMI;
 import ClientTK.Sessione;
 import ServerTK.Modelli.Recensione;
 import ServerTK.Modelli.Ristorante;
 import ServerTK.Modelli.Utente;
+import ServerTK.RMI.TheKnifeInterface;
 import eccezioni.ListaVuotaException;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -23,10 +23,12 @@ import java.io.InputStream;
 import java.rmi.RemoteException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class DettaglioRistoranteController {
 
-    //aggiungi lblNumeroRecensioni, da aggiungere anche nella schermata
+    @FXML
+    private Label lblNumeroRecensioni;
     @FXML
     private Label lblTitolo;
     @FXML
@@ -51,7 +53,8 @@ public class DettaglioRistoranteController {
 
 
     public void impostaDati(Ristorante ristorante) {
-        //aggiunta controllo ristorante = null esco
+
+        if(ristorante == null){return;}
         TheKnifeInterface theKnife = ConnessioneRMI.getServer();
         //Aggiorno i testi semplici della colonna fissa
         lblTitolo.setText(ristorante.getNome());
@@ -97,20 +100,36 @@ public class DettaglioRistoranteController {
     private void ricaricaRecensione(){
         TheKnifeInterface theKnife = ConnessioneRMI.getServer();
         List<Recensione> listRec = new ArrayList<>();
+        boolean caricamentoRiuscito = false;
         try {
             listRec = theKnife.visualizzaRecensioniPerRistoratore(ristoranteCorrente);
+            caricamentoRiuscito = true;
         } catch (RemoteException e) {
             System.err.println("Errore connessione server RMI: "+ e.getMessage());
         }
-        //aggiornaMediaStelleUI(listRec);
+        if(caricamentoRiuscito){
+            aggiornaMediaStelleUI(listRec);
+        }
         stampaGrigliaRecensioni(listRec);
     }
 
-    //private void aggiornaMediaStelleUI(List<Recensione> recensioni){
-    //aggiungi corpo, controlla non sia null/empty = segna nessun voto
-    //poi se non vuota fai direttamente tu la media leggendo tutte le recensioni e le loro stelle dalla lista
-    //da qui modifichi anche lblNumeroRecensioni contando quante recensioni ci sono nella lista (.size())
-    //}
+
+    private void aggiornaMediaStelleUI(List<Recensione> recensioni){
+        if(recensioni == null || recensioni.isEmpty()){
+            lblStelle.setText("⭐ Nessun voto");
+            lblNumeroRecensioni.setText("0 recensioni");
+            return;
+        }
+        double somma = 0.0;
+        for(Recensione rec : recensioni){
+            somma += rec.getStelle();
+        }
+        double media = somma/ recensioni.size();
+        String mediaFormattata = String.format(Locale.US, "%.1f", media);
+        lblStelle.setText("⭐ " + mediaFormattata);
+        lblNumeroRecensioni.setText(recensioni.size() == 1 ? recensioni.size() + " recensione" : recensioni.size() + " recensioni");
+
+    }
 
     private boolean checkPreferito(Utente u, Ristorante r){
 
@@ -200,8 +219,10 @@ public class DettaglioRistoranteController {
             popUpAggRecensione.initOwner(btnLasciaRecensione.getScene().getWindow());
             popUpAggRecensione.initModality(Modality.APPLICATION_MODAL);
             popUpAggRecensione.showAndWait();
-            //aggiungi controllo che chiama aggiuntaRecensioneController.isSalvata(), solo in quel caso chiama metodo ricarica
-            ricaricaRecensione();
+
+            if(aggiuntaRecensioneController.isSalvata()){
+                ricaricaRecensione();
+            }
 
         }catch(Exception e){
             e.printStackTrace();

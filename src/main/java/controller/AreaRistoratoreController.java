@@ -1,14 +1,15 @@
 package controller;
 
-import ServerTK.RMI.TheKnifeInterface;
 import ClientTK.ConnessioneRMI;
 import ClientTK.Sessione;
 import ServerTK.Modelli.Ristorante;
 import ServerTK.Modelli.Utente;
+import ServerTK.RMI.TheKnifeInterface;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.layout.TilePane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
@@ -44,8 +45,7 @@ public class AreaRistoratoreController {
         List<Ristorante> filtrati = new ArrayList<>();
 
         for(Ristorante r : ristorantiProprietario){
-            //controlla prima r.getNome diverso da null
-            if(r.getNome().toLowerCase().contains(filtroTxtNuovo)){
+            if(r.getNome() != null && r.getNome().toLowerCase().contains(filtroTxtNuovo)){
                 filtrati.add(r);
             }
         }
@@ -61,8 +61,11 @@ public class AreaRistoratoreController {
         try{
             listaRistoranti = theKnife.getRistoranteDi(utente.getUsername());
         } catch (RemoteException e) {
-            //mostra un alert al posto di stampa
-            System.err.println("Errore connessione server RMI" + e.getMessage());
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Errore");
+            alert.setHeaderText(null);
+            alert.setContentText("Errore connessione server");
+            alert.showAndWait();
         }
 
         if(listaRistoranti != null) {

@@ -1,11 +1,9 @@
 package ServerTK.Gestori;
 
-
-import ServerTK.Modelli.Ristorante;
-
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
+import ServerTK.Modelli.Ristorante;
 
 public class GestoreRistorante{
 
@@ -55,12 +53,22 @@ public class GestoreRistorante{
             valoriParametri.add(stelle);
         }
 
-        //invece di una singola citta consideriamo le citta vicine, quindi prendi la list<integer> dal metodo di gestore citta
-        //getIdCittaVicine, poi utilizzi come stringa dentro .append AND id_citta IN ( e metti dentro tutte le string citta
-        // (chiedi a gemini una mano perchè non ho ben capito come fare)
+        //invece di una singola citta consideriamo le citta vicine
         if(idCitta != null){
-            sql.append(" AND id_citta = ?");
-            valoriParametri.add(idCitta);
+            GestoreCitta gestoreCitta = new GestoreCitta();
+            List<Integer> listCittaVcn = new ArrayList<>();
+            try {
+                listCittaVcn = gestoreCitta.getIdCittaVicine(idCitta);
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+            if(listCittaVcn == null || listCittaVcn.isEmpty()){
+                listCittaVcn = new ArrayList<>();
+                listCittaVcn.add(idCitta); //per evitare errore dell'IN
+            }
+            String segnaPst = String.join(", ", java.util.Collections.nCopies(listCittaVcn.size(), "?"));
+            sql.append(" AND id_citta IN (").append(segnaPst).append(")");
+            valoriParametri.addAll(listCittaVcn);
         }
 
         try(Connection con = ConnessioneDatabase.getConnection();
@@ -204,9 +212,26 @@ public class GestoreRistorante{
         return tipiCucina;
 
     }
-    //public String getNomeRistoranteDaID(int idRistorante){
-    //aggiungi corpo, deve restituire nome del ristorante passato, poi ricordati di aggiungerla sia su theKnifeInterface che theKnifeImpl
-    //}
+
+    public String getNomeRistoranteDaID(int idRistorante){
+
+        String nomeRis = null;
+        String sql = "SELECT nome FROM Ristoranti WHERE id_ristorante = ?";
+        try(Connection con = ConnessioneDatabase.getConnection();
+            PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setInt(1, idRistorante);
+
+            try(ResultSet rs = ps.executeQuery()){
+                if(rs.next()){
+                    nomeRis = rs.getString("nome");
+                }
+            }
+        }catch(SQLException e){
+            System.out.println("Errore durante cerca nome ristorante con ID " + idRistorante + ": " + e.getMessage());
+        }
+        return nomeRis;
+    }
 
 }
 

@@ -1,12 +1,12 @@
 package controller;
 
-import ServerTK.RMI.TheKnifeInterface;
 import ClientTK.ConnessioneRMI;
 import ServerTK.Modelli.Recensione;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.stage.Stage;
 import javafx.scene.control.TextArea;
+import ServerTK.RMI.TheKnifeInterface;
 
 import java.rmi.RemoteException;
 
@@ -19,6 +19,7 @@ public class PopupRispostaRecensioneController {
 
     private boolean rispostaSalvata = false;
     private Recensione recensioneDaModificare;
+    private static final int MAX_LUNGHEZZA_TESTO = 250;
 
     public boolean isRispostaSalvata(){
         return this.rispostaSalvata;
@@ -35,8 +36,8 @@ public class PopupRispostaRecensioneController {
         lblErrore.setVisible(false);
         lblErrore.setManaged(false);
         rispostaSalvata = false;
-        //controlla anche r non null
-        if(r.getRispostaRecensione() != null){
+
+        if(r != null && r.getRispostaRecensione() != null){
             testoRispostaRecensione.setText(r.getRispostaRecensione());
         }else{
             testoRispostaRecensione.setText("");
@@ -51,7 +52,10 @@ public class PopupRispostaRecensioneController {
 
     @FXML
     public void inviaRisposta(){
-        //setta la label errore non visibile
+
+        lblErrore.setVisible(false);
+        lblErrore.setManaged(false);
+
         if(recensioneDaModificare == null){
             mostraErrore("Recensione non trovata");
             return;
@@ -61,7 +65,11 @@ public class PopupRispostaRecensioneController {
             mostraErrore("Campo non può essere vuoto");
             return;
         }
-        //aggiungi controllo sulla lunghezza del testo (deve essere <= 250, sennò mostra errore che è troppo lungo)
+
+        if(nuovoTesto.length() > MAX_LUNGHEZZA_TESTO){
+            mostraErrore("Superato limite di caratteri di " + MAX_LUNGHEZZA_TESTO);
+            return;
+        }
 
         TheKnifeInterface theKnife = ConnessioneRMI.getServer();
 

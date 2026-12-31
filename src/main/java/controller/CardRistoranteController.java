@@ -1,14 +1,15 @@
 package controller;
 
-import ServerTK.RMI.TheKnifeInterface;
 import ClientTK.ConnessioneRMI;
 import ClientTK.Sessione;
 import ServerTK.Modelli.Ristorante;
 import ServerTK.Modelli.Utente;
+import ServerTK.RMI.TheKnifeInterface;
 import eccezioni.ListaVuotaException;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
@@ -74,9 +75,11 @@ public class CardRistoranteController {
             }
 
         } catch (ListaVuotaException e) {
-            System.out.println("Lista preferiti vuota per utente" + u.getUsername() + e.getMessage());
+            e.printStackTrace();
+            mostraErrore("Errore", "Lista preferiti vuota per utente");
         } catch (RemoteException e) {
-            System.err.println("Errore connessione server RMI"+ e.getMessage());
+            e.printStackTrace();
+            mostraErrore("Errore", "Errore connessione server RMI");
         }
         return false;
     }
@@ -88,14 +91,14 @@ public class CardRistoranteController {
             if(stream != null){
                 imgCuore.setImage(new Image(stream));
             }else {
-                System.err.println("Immagine cuore non trovata" + percorso);
+                System.err.println("Immagine cuore non trovata " + percorso);
             }
         }catch(IOException e){
             e.printStackTrace();
+            mostraErrore("Errore", "Errore percorso per immagine cuore");
         }
     }
 
-    //invece di stampare e basta i catch meglio mostrare errore con un alert, crea a parte un metodo mostra errore che apre un alert
     @FXML
     private void togglePreferito(MouseEvent evento){
         evento.consume();
@@ -113,18 +116,22 @@ public class CardRistoranteController {
                 theKnife.cancellaPreferiti(utente, ristoranteCorrente);
                 operazioneRiuscita = true;
             } catch (ListaVuotaException e) {
-                System.err.println("Lista preferiti vuota per utente" + utente.getUsername() + e.getMessage());
+                e.printStackTrace();
+                mostraErrore("Errore", "Lista preferiti vuota per utente " + utente.getUsername());
             } catch (RemoteException e) {
-                System.err.println("Errore connessione server RMI" + e.getMessage());
+                e.printStackTrace();
+                mostraErrore("Errore", "Errore connessione server RMI");
             }
         } else{
                 try {
                     theKnife.aggiungiPreferiti(utente, ristoranteCorrente);
                     operazioneRiuscita = true;
                 } catch (IllegalArgumentException e) {
-                    System.err.println("Ristorante già nei preferiti dell'utente" + utente.getUsername() + e.getMessage());
+                    e.printStackTrace();
+                    mostraErrore("Errore", "Ristorante già nei preferiti dell'utente " + utente.getUsername());
                 } catch (RemoteException e) {
-                    System.err.println("Errore connessione server RMI" + e.getMessage());
+                    e.printStackTrace();
+                    mostraErrore("Errore", "Errore connessione server RMI");
                 }
             }
 
@@ -139,32 +146,48 @@ public class CardRistoranteController {
 
 
 
-    public void apriDettaglioRistorante() throws IOException {
-        //stampa non necessaria se non per debug
-        System.out.println("Ho cliccato ristorante" + this.ristoranteCorrente.getNome());
-        //aggiungere controllo su this.ristoranteCorrente non null, poi mettere tutto blocco sotto in un try-catch Exception e
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/graficaFXML/ristoratore/DettaglioRistorante.fxml"));
-        // CARICO la grafica (questo crea la tua VBox, Label, ecc.)
-        Parent root = loader.load();
+    public void apriDettaglioRistorante(){
 
-        // Chiedo al loader di darmi il controller appena creato
-        DettaglioRistoranteController controllerPopup = loader.getController();
+        if (this.ristoranteCorrente == null) return;
 
-        // Uso il controller per passare il mio oggetto ristorante
-        controllerPopup.impostaDati(this.ristoranteCorrente);
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/graficaFXML/ristoratore/DettaglioRistorante.fxml"));
+            // CARICO la grafica (questo crea la tua VBox, Label, ecc.)
+            Parent root = loader.load();
 
-        Stage stageAttuale = (Stage) lblNome.getScene().getWindow();
-        if (stageAttuale.getOwner() != null) {
-            // Se la card è nel popup dei Preferiti apre nella finestra principale e chiude il popup
-            Stage mainStage = (Stage) stageAttuale.getOwner();
-            mainStage.getScene().setRoot(root);
-            mainStage.setTitle("Dettagli Ristorante");
-            stageAttuale.close();
-        } else {
-            // Se la card è già nella finestra principale
-            stageAttuale.getScene().setRoot(root);
-            stageAttuale.setTitle("Dettagli Ristorante");  // Il titolo in alto nella barra della finestra
+            // Chiedo al loader di darmi il controller appena creato
+            DettaglioRistoranteController controllerPopup = loader.getController();
+
+            // Uso il controller per passare il mio oggetto ristorante
+            controllerPopup.impostaDati(this.ristoranteCorrente);
+
+            Stage stageAttuale = (Stage) lblNome.getScene().getWindow();
+            if (stageAttuale.getOwner() != null) {
+                // Se la card è nel popup dei Preferiti apre nella finestra principale e chiude il popup
+                Stage mainStage = (Stage) stageAttuale.getOwner();
+                mainStage.getScene().setRoot(root);
+                mainStage.setTitle("Dettagli Ristorante");
+                stageAttuale.close();
+            } else {
+                // Se la card è già nella finestra principale
+                stageAttuale.getScene().setRoot(root);
+                stageAttuale.setTitle("Dettagli Ristorante");  // Il titolo in alto nella barra della finestra
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            mostraErrore("Errore","Errore apertura pagina DettaglioRistorante" );
         }
 
+
+    }
+
+    //in caso di problemi mostro errore
+    private void mostraErrore(String titolo, String errore) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.initOwner(lblNome.getScene().getWindow());
+        alert.setTitle(titolo);
+        alert.setHeaderText(null);
+        alert.setContentText(errore);
+        alert.showAndWait();
     }
 }
