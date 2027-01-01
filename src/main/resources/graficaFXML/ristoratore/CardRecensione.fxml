@@ -15,41 +15,24 @@
         <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
     </padding>
 
-    <!-- RIGA 0: Nome Ristorante (visibile solo in area cliente tramite setNomeRistorante) -->
     <Label fx:id="lblNomeRistorante" managed="false" maxWidth="1.7976931348623157E308" style="-fx-text-fill: #618569; -fx-font-weight: bold; -fx-font-size: 14px;" text="Nome Ristorante" visible="false" wrapText="true" />
 
-    <!-- RIGA 1: Autore e Stelle -->
     <HBox alignment="CENTER_LEFT" spacing="15.0">
-        <Label id="nomeUtente" fx:id="lblNomeCliente" text="Nome Cliente" textFill="#2d4033">
-            <font>
-                <Font name="System Bold" size="18.0" />
-            </font>
-        </Label>
+        <Label id="nomeUtente" fx:id="lblNomeCliente" style="-fx-text-fill: #2d4033; -fx-font-weight: bold; -fx-font-size: 18px;" text="Nome Cliente" />
 
         <Region HBox.hgrow="ALWAYS" />
 
-        <Label id="stelle" fx:id="lblVoto" minWidth="-Infinity" text="⭐ 0 / 5" textFill="#618569">
-            <font>
-                <Font name="System Bold" size="16.0" />
-            </font>
-        </Label>
+        <Label id="stelle" fx:id="lblVoto" minWidth="-Infinity" style="-fx-text-fill: #618569; -fx-font-weight: bold; -fx-font-size: 16px;" text="⭐ 0 / 5" />
     </HBox>
 
-    <!-- RIGA 2: Testo della recensione -->
-    <Label id="testoRecensione" fx:id="lblTestoRecensione" maxWidth="1.7976931348623157E308" minHeight="-Infinity" text="Testo della recensione..." textFill="#555555" wrapText="true">
-        <font>
-            <Font size="15.0" />
-        </font>
-    </Label>
+    <Label id="testoRecensione" fx:id="lblTestoRecensione" maxWidth="1.7976931348623157E308" minHeight="-Infinity" style="-fx-text-fill: #444444; -fx-font-size: 15px;" text="Testo della recensione..." wrapText="true" />
 
-    <!-- RIGA 3: Eventuale risposta del ristoratore (nascosta se assente) -->
     <VBox fx:id="boxRisposta" managed="false" spacing="5.0" style="-fx-background-color: #F4F6F4; -fx-border-color: #618569; -fx-border-width: 0 0 0 3; -fx-background-radius: 0 8 8 0; -fx-padding: 10 15 10 15;" visible="false">
         <Label style="-fx-text-fill: #2d4033; -fx-font-weight: bold; -fx-font-size: 13px;" text="Risposta del ristoratore" />
         <Label fx:id="lblTestoRisposta" maxWidth="1.7976931348623157E308" minHeight="-Infinity" style="-fx-text-fill: #444444; -fx-font-size: 14px;" wrapText="true" />
     </VBox>
 
-    <!-- RIGA 4: Bottoni azione (visibili in base al ruolo e all'autore) -->
-    <HBox fx:id="boxAzioni" alignment="BOTTOM_RIGHT" spacing="10.0" managed="false" visible="false">
+    <HBox fx:id="boxAzioni" alignment="BOTTOM_RIGHT" managed="false" spacing="10.0" visible="false">
         <Button fx:id="btnElimina" disable="true" managed="false" mnemonicParsing="false" onAction="#eliminaRecensione" style="-fx-background-color: transparent; -fx-border-color: #b02a37; -fx-border-radius: 20; -fx-text-fill: #b02a37; -fx-padding: 6 16 6 16;" text="Elimina" visible="false">
             <font>
                 <Font name="System Bold" size="14.0" />
