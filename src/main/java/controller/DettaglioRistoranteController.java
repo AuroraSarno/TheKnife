@@ -9,6 +9,7 @@ import ServerTK.RMI.TheKnifeInterface;
 import eccezioni.ListaVuotaException;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -155,11 +156,14 @@ public class DettaglioRistoranteController {
 
         contenitoreRecensioni.getChildren().clear();
         if(recensioni == null || recensioni.isEmpty()){
+            contenitoreRecensioni.setAlignment(Pos.CENTER);
             Label avviso = new Label("Nessuna recensione disponibile");
-            avviso.setStyle("-fx-text-fill: #666666; -fx-font-style: italic");
+            avviso.setStyle("-fx-text-fill: #777777; -fx-font-style: italic; -fx-font-size: 18px;");
             contenitoreRecensioni.getChildren().add(avviso);
             return;
         }
+
+        contenitoreRecensioni.setAlignment(Pos.TOP_LEFT);
 
         for(Recensione r : recensioni){
             try {
