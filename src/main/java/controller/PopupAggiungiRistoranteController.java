@@ -1,3 +1,6 @@
+/*
+Autori: Greta Giorgietti (761628, VA), Matteo Mongelli (760960, VA), Simone Malacrida (760997, VA), Aurora Sarno (763021, VA)
+ */
 package controller;
 
 import ServerTK.RMI.TheKnifeInterface;
@@ -16,25 +19,139 @@ import java.io.IOException;
 import java.rmi.RemoteException;
 import java.util.List;
 
+/**
+ * Controller della finestra popup per l'inserimento di un nuovo ristorante nell'applicazione <code>TheKnife</code>.
+ * @author Aurora Sarno
+ */
 public class PopupAggiungiRistoranteController {
-    @FXML
-    private TextField testoNome, testoIndirizzo, testoLatitudine, testoLongitudine;
-    @FXML
-    private Text erroreNome, erroreIndirizzo, erroreNazione, erroreCitta, erroreLatitudine, erroreLongitudine, erroreTipoCucina, errorePrezzoMedio, erroreDelivery, errorePrenotazione, erroreAggiunta;
-    @FXML
-    private ComboBox<String> boxNazione, boxTipoCucina;
-    @FXML
-    private ComboBox<Citta> boxCitta;
-    @FXML
-    private Slider prezzoMedio;
-    @FXML
-    private RadioButton btnDeliverySi, btnDeliveryNo, btnPrenotazioneSi, btnPrenotazioneNo;
-    @FXML
-    private Button btnAggiuntaRistorante, btnChiudi;
-    @FXML
-    private Label valorePrezzoMedio;
+    /**
+     * Campo di testo per l'inserimento del nome del ristorante.
+     */
+    @FXML private TextField testoNome;
+    /**
+     * Campo di testo per l'inserimento dell'indirizzo del ristorante.
+     */
+    @FXML private TextField testoIndirizzo;
+    /**
+     * Campo di testo per l'inserimento della latitudine del ristorante.
+     */
+    @FXML private TextField testoLatitudine;
+    /**
+     * Campo di testo per l'inserimento della longitudine del ristorante.
+     */
+    @FXML private TextField testoLongitudine;
+    /**
+     * Testo utilizzato per mostrare eventuali errori relativi al nome del ristorante.
+     * <p>Visualizzato se il campo <code>testoNome</code> risulta vuoto o non valido.
+     */
+    @FXML private Text erroreNome;
+    /**
+     * Testo utilizzato per mostrare eventuali errori relativi all'indirizzo del ristorante.
+     * <p>Visualizzato se il campo <code>testoIndirizzo</code> risulta vuoto o non valido.
+     */
+    @FXML private Text erroreIndirizzo;
+    /**
+     * Testo utilizzato per mostrare eventuali errori relativi alla nazione del ristorante.
+     * <p>Visualizzato se non viene selezionata una nazione in <code>boxNazione</code>.
+     */
+    @FXML private Text erroreNazione;
+    /**
+     * Testo utilizzato per mostrare eventuali errori relativi alla città del ristorante.
+     * <p>Visualizzato se non viene selezionata una città in <code>boxCitta</code>.
+     */
+    @FXML private Text erroreCitta;
+    /**
+     * Testo utilizzato per mostrare eventuali errori relativi alla latitudine del ristorante.
+     * <p>Visualizzato se il campo <code>testoLatitudine</code> risulta vuoto o non valido.
+     */
+    @FXML private Text erroreLatitudine;
+    /**
+     * Testo utilizzato per mostrare eventuali errori relativi alla longitudine del ristorante.
+     * <p>Visualizzato se il campo <code>testoLongitudine</code> risulta vuoto o non valido.
+     */
+    @FXML private Text erroreLongitudine;
+    /**
+     * Testo utilizzato per mostrare eventuali errori relativi al tipo cucina del ristorante.
+     * <p>Visualizzato se non viene selezionato un tipo cucina in <code>boxTipoCucina</code>.
+     */
+    @FXML private Text erroreTipoCucina;
+    /**
+     * Testo utilizzato per mostrare eventuali errori relativi al prezzo medio del ristorante.
+     * <p>Visualizzato se il valore selezionato tramite <code>prezzoMedio</code> non è valido.
+     */
+    @FXML private Text errorePrezzoMedio;
+    /**
+     * Testo utilizzato per mostrare eventuali errori relativi alla disponibilità di delivery del ristorante.
+     * <p>Visualizzato se non viene selezionata un'opzione tra <code>btnDeliverySi</code> e <code>btnDeliveryNo</code></p>
+     */
+    @FXML private Text erroreDelivery;
+    /**
+     * Testo utilizzato per mostrare eventuali errori relativi alla disponibilità di prenotazione del ristorante.
+     * <p>Visualizzato se non viene selezionata un'opzione tra <code>btnPrenotazioneSi</code> e <code>btnPrenotazioneNo</code></p>
+     */
+    @FXML private Text errorePrenotazione;
+    /**
+     * Testo utilizzato per mostrare eventuali errori generali durante il salvataggio del ristorante.
+     * <p>Visualizzato in caso di errori all'inserimento o problemi di connessione al server</p>
+     */
+    @FXML private Text erroreAggiunta;
+    /**
+     * Menù a tendina per selezionare la nazione del ristorante.
+     */
+    @FXML private ComboBox<String> boxNazione;
+    /**
+     * Menù a tendina per selezionare il tipo cucina del ristorante.
+     */
+    @FXML private ComboBox<String> boxTipoCucina;
+    /**
+     * Menù a tendina per selezionare la città del ristorante.
+     */
+    @FXML private ComboBox<Citta> boxCitta;
+    /**
+     * Cursore per selezionare il prezzo medio del ristorante.
+     */
+    @FXML private Slider prezzoMedio;
+    /**
+     * Pulsante di scelta per indicare che il ristorante offre servizio di delivery.
+     */
+    @FXML private RadioButton btnDeliverySi;
+    /**
+     * Pulsante di scelta per indicare che il ristorante non offre servizio di delivery.
+     */
+    @FXML private RadioButton btnDeliveryNo;
+    /**
+     * Pulsante di scelta per indicare che il ristorante offre servizio di prenotazione.
+     */
+    @FXML private RadioButton btnPrenotazioneSi;
+    /**
+     * Pulsante di scelta per indicare che il ristorante non offre servizio di prenotazione.
+     */
+    @FXML private RadioButton btnPrenotazioneNo;
+    /**
+     * Pulsante per confermare e avviare l'aggiunta del ristorante.
+     */
+    @FXML private Button btnAggiuntaRistorante;
+    /**
+     * Pulsante per chiudere la finestra popup.
+     */
+    @FXML private Button btnChiudi;
+    /**
+     * Testo per indicare graaficamente all'utente quale opzione ha scelto in <code>prezzoMedio</code>.
+     */
+    @FXML private Label valorePrezzoMedio;
+    /**
+     * Flag boolean per indicare se l'aggiunta del ristorante è stata completata.
+     */
     private boolean ristoranteAggiunto = false;
 
+    /**
+     * Inizializza la schermata fxml.
+     * <p>
+     *     Rende invisibili gli errori, collega <code>valorePrezzoMedio</code> allo slider <code>prezzoMedio</code>, in modo che
+     *     mostri il prezzo scelto sullo slider. Carica i valori sulle combobox e rende inaccessibile <code>boxCitta</code> fino
+     *     a che non viene selezionata una nazione in <code>boxNazione</code>
+     * </p>
+     */
     @FXML
     private void initialize(){
         //rendo invisibili i testi d'errore
@@ -95,6 +212,11 @@ public class PopupAggiungiRistoranteController {
         });
     }
 
+    /**
+     * Chiude il popup corrente.
+     * @param event L'evento generato dal click sul bottone <code>btnChiudi</code>, utilizzato per ottenere il riferimento
+     *              della schermata corrente
+     */
     public void actionChiudi(ActionEvent event){
         //recuperiamo il bottone cliccato
         Node bottoneX = (Node) event.getSource();
@@ -104,6 +226,15 @@ public class PopupAggiungiRistoranteController {
         popup.close();
     }
 
+    /**
+     * Aggiunge il ristorante al server se i campi risultano riempiti correttamente.
+     * <p>
+     *     Il ristorante viene accettato se: tutti i campi sono selezionati o riempiti, inoltre la latitudine deve avere
+     *     un valore compreso tra -90 e 90, mentre la longitudine tra -180 e 180
+     * </p>
+     * @param event L'evento generato dal click sul bottone <code>btnChiudi</code>, utilizzato per ottenere il riferimento
+     *      *              della schermata corrente
+     */
     public void actionAggiungi(ActionEvent event){
         //rendo invisibili tutti gli errori, se qualcosa era rimasto da un metodo precedente lo spengo
         erroreNome.setVisible(false);
@@ -243,6 +374,10 @@ public class PopupAggiungiRistoranteController {
         }
     }
 
+    /**
+     * Restituisce un booleano che identifica se è stato aggiunto un ristorante al server.
+     * @return il valore di <code>ristoranteAggiunto</code>
+     */
     //metodo per evitare di ricaricare i ristoranti nell'area ristoratore se non abbiamo aggiunto il ristorante
     public boolean isRistoranteAggiunto(){
         return ristoranteAggiunto;
