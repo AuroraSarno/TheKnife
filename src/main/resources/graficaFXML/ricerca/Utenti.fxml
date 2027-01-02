@@ -21,6 +21,12 @@
         <StackPane maxWidth="300.0" minWidth="260.0" prefWidth="270.0" style="-fx-background-color: #67886b;">
             <children>
 
+                <ImageView fx:id="imgSfondo" fitHeight="482.0" fitWidth="260.0" pickOnBounds="true" StackPane.alignment="BOTTOM_CENTER">
+                    <image>
+                        <Image url="@../../immagini/coltelloForchettaSfondo.jpg" />
+                    </image>
+                </ImageView>
+
                 <Label text="The Knife" textFill="WHITE" StackPane.alignment="TOP_LEFT">
                     <font>
                         <Font name="Georgia" size="38.0" />
@@ -31,22 +37,22 @@
                 </Label>
 
 
-                <VBox fx:id="boxCliente" managed="false" maxHeight="-Infinity" maxWidth="-Infinity" spacing="25.0" visible="false" StackPane.alignment="TOP_LEFT">
+                <VBox fx:id="boxCliente" managed="false" maxHeight="-Infinity" maxWidth="-Infinity" spacing="12.0" visible="false" StackPane.alignment="TOP_LEFT">
                     <StackPane.margin>
-                        <Insets left="25.0" top="180.0" />
+                        <Insets left="25.0" top="140.0" />
                     </StackPane.margin>
                     <children>
-                        <Button fx:id="btnRecensioni" mnemonicParsing="false" onAction="#onRecensioni" prefHeight="100.0" prefWidth="236.0" style="-fx-text-fill: #67886b;" text="Le tue RECENSIONI">
+                        <Button fx:id="btnRecensioni" mnemonicParsing="false" onAction="#onRecensioni" prefHeight="60.0" prefWidth="236.0" style="-fx-text-fill: #67886b;" text="Le tue RECENSIONI">
                             <font>
                                 <Font size="16.0" />
                             </font>
                         </Button>
-                        <Button fx:id="btnPreferiti" mnemonicParsing="false" onAction="#onPreferiti" prefHeight="100.0" prefWidth="236.0" style="-fx-text-fill: #67886b;" text="I tuoi PREFERITI">
+                        <Button fx:id="btnPreferiti" mnemonicParsing="false" onAction="#onPreferiti" prefHeight="60.0" prefWidth="236.0" style="-fx-text-fill: #67886b;" text="I tuoi PREFERITI">
                             <font>
                                 <Font size="20.0" />
                             </font>
                         </Button>
-                        <Button fx:id="btnLogout" mnemonicParsing="false" onAction="#onLogout" prefHeight="100.0" prefWidth="236.0" style="-fx-text-fill: #67886b;">
+                        <Button fx:id="btnLogout" mnemonicParsing="false" onAction="#onLogout" prefHeight="60.0" prefWidth="236.0" style="-fx-background-color: #2d4033; -fx-text-fill: white; -fx-font-size: 20px;" text="LOGOUT">
                             <graphic>
                                 <ImageView fitHeight="35.0" fitWidth="35.0" pickOnBounds="true" preserveRatio="true">
                                     <image>
@@ -57,11 +63,6 @@
                         </Button>
                     </children>
                 </VBox>
-                <ImageView fx:id="imgSfondo" fitHeight="482.0" fitWidth="260.0" pickOnBounds="true" StackPane.alignment="BOTTOM_CENTER">
-                    <image>
-                        <Image url="@../../immagini/coltelloForchettaSfondo.jpg" />
-                    </image>
-                </ImageView>
 
             </children>
         </StackPane>
@@ -104,6 +105,9 @@
                                         <Label text="Stelle:" />
                                         <ComboBox fx:id="cmbStelle" prefWidth="188.0" />
 
+                                        <Label text="Nazione:" />
+                                        <ComboBox fx:id="cmbNazione" prefWidth="188.0" />
+
                                         <Label text="Città:" />
                                         <ComboBox fx:id="cmbCitta" editable="false" prefWidth="188.0" />
                                         <Button mnemonicParsing="false" onAction="#onResetFiltri" prefWidth="188.0" style="-fx-cursor: hand;" text="Reset filtri">
@@ -115,15 +119,20 @@
                                 </VBox>
                             </content>
                         </TitledPane>
-                        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" style="-fx-background-color: transparent; -fx-background: #f4f4f4;" HBox.hgrow="ALWAYS">
-                            <content>
-                                <TilePane fx:id="grigliaRistoranti" alignment="TOP_LEFT" hgap="20.0" vgap="20.0">
-                                    <padding>
-                                        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
-                                    </padding>
-                                </TilePane>
-                            </content>
-                        </ScrollPane>
+                        <StackPane HBox.hgrow="ALWAYS">
+                            <children>
+                                <ScrollPane fitToWidth="true" hbarPolicy="NEVER" style="-fx-background-color: transparent; -fx-background: #f4f4f4;">
+                                    <content>
+                                        <TilePane fx:id="grigliaRistoranti" alignment="TOP_LEFT" hgap="20.0" vgap="20.0">
+                                            <padding>
+                                                <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+                                            </padding>
+                                        </TilePane>
+                                    </content>
+                                </ScrollPane>
+                                <Label fx:id="lblMessaggioGriglia" managed="false" style="-fx-text-fill: #b02a37; -fx-font-size: 16px;" text="Seleziona una nazione e una città per cercare i ristoranti" visible="false" wrapText="true" />
+                            </children>
+                        </StackPane>
                     </children>
                 </HBox>
 

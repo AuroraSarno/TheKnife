@@ -38,7 +38,7 @@ public class UtentiController {
     private Label lblMessaggioGriglia;
     // Blocchi che cambiano in base all'utente
     @FXML
-    private VBox boxCliente;   // Recensioni / Preferiti / Dati
+    private VBox boxCliente;   // Recensioni / Preferiti / Logout
     @FXML
     private HBox boxGuest;     // Login / Accedi
 
@@ -48,7 +48,7 @@ public class UtentiController {
     @FXML
     private Button btnPreferiti;
     @FXML
-    private Button btnDati;
+    private Button btnLogout;
     @FXML
     private Button btnLogin;
     @FXML
@@ -93,7 +93,7 @@ public class UtentiController {
         setModalita(utenteLoggato != null);
 
 
-        cmbStelle.setItems(FXCollections.observableArrayList("TUTTE", "1", "2", "3", "4", "5"));
+        cmbStelle.setItems(FXCollections.observableArrayList("TUTTE", "1.0", "2.0", "3.0", "4.0", "5.0"));
         cmbStelle.getSelectionModel().selectFirst();
 
         ritardoRicerca.setOnFinished(e -> cerca());
